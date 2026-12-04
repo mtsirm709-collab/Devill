@@ -144,11 +144,11 @@
   </style>
 </head>
 <body>
-  <!-- Hidden background player starting at 0:55 (best chorus drop of Best Part) -->
+  <!-- Hidden background player: Ed Sheeran - Perfect starting around chorus at 1:05 -->
   <div class="hidden-player" aria-hidden="true">
     <iframe
       id="bgMusicFrame"
-      src="https://www.youtube.com/embed/75-Com9Bo_s?start=55&autoplay=1&loop=1&playlist=75-Com9Bo_s&enablejsapi=1"
+      src="https://www.youtube.com/embed/2Vv-BfVoq4g?start=65&autoplay=1&loop=1&playlist=2Vv-BfVoq4g&enablejsapi=1"
       allow="autoplay; encrypted-media"
       frameborder="0"
     ></iframe>
@@ -248,7 +248,7 @@
     function unlockHiddenAudio() {
       if (bgMusicFrame && bgMusicFrame.contentWindow) {
         bgMusicFrame.contentWindow.postMessage(
-          JSON.stringify({ event: "command", func: "seekTo", args: [55, true] }),
+          JSON.stringify({ event: "command", func: "seekTo", args: [65, true] }),
           "*"
         );
         bgMusicFrame.contentWindow.postMessage(
