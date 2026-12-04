@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEAX // LIVE CAM, SCREEN & AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 14px;
+      font-family: Arial, sans-serif;
+      color: #f1f5f9;
+      background-color: #060913;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.18), transparent 45%);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: rgba(13, 19, 34, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+    }
+    .top-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .live-pill.active {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .live-pill.active .dot {
+      background: #ef4444;
+    }
+    .sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .share-box {
+      background: #070b14;
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 4px;
+    }
+    .share-url {
+      font-size: 11px;
+      color: #cbd5e1;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .stage {
+      background: #050811;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      position: relative;
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      max-height: 270px;
+      display: none;
+      background: #000000;
+    }
+    .placeholder {
+      padding: 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-cam, .btn-scr, .btn-stop {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-cam {
+      background: #38bdf8;
+      color: #041019;
+    }
+    .btn-scr {
+      background: #a855f7;
+      color: #ffffff;
+    }
+    .btn-stop {
+      grid-column: 1 / -1;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .status-note {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+    .ai-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #7dd3fc;
+    }
+    .ai-box {
+      max-height: 175px;
+      overflow-y: auto;
+      background: #070b14;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .ai-msg {
+      background: rgba(56, 189, 248, 0.14);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+    }
+    .user-msg {
+      background: rgba(168, 85, 247, 0.18);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+      text-align: right;
+    }
+    .ai-row {
+      display: flex;
+      gap: 6px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #070b14;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .ask-btn {
+      padding: 0 15px;
+      border: none;
+      border-radius: 9px;
+      background: #38bdf8;
+      color: #041019;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-head">
+        <h1>FLEAX LIVE &amp; AI STUDIO</h1>
+        <div id="livePill" class="live-pill">
+          <span class="dot"></span>
+          <span id="liveStateText">OFFLINE</span>
+        </div>
+      </div>
+      <div class="sub">Live camera video, live screen share, aur AI assistant ek hi page par.</div>
+
+      <div class="share-box">
+        <div id="livePageUrl" class="share-url">https://mtsirm709-collab.github.io/Devill/live_ai.html</div>
+        <button id="copyLiveLinkBtn" class="copy-btn" type="button">Copy Web Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <video id="liveVideo" autoplay playsinline muted></video>
+        <div id="stagePlaceholder" class="placeholder">
+          <strong>Live Preview Ready</strong><br />
+          "Live Video" ya "Live Screen" dabakar stream start karein.
+        </div>
+      </div>
+
+      <div class="btn-grid">
+        <button id="startCamBtn" class="btn-cam" type="button">Live Video (Cam)</button>
+        <button id="startScreenBtn" class="btn-scr" type="button">Live Screen</button>
+        <button id="stopStreamBtn" class="btn-stop" type="button">Stop Live Stream</button>
+      </div>
+
+      <div id="streamStatus" class="status-note">
+        Note: Android Chrome par screen share tabhi chalega jab aapka browser/device `getDisplayMedia` support kare aur HTTPS ho.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ai-title">Live AI Assistant</div>
+      <div id="aiChatBox" class="ai-box">
+        <div class="ai-msg">
+          <strong>Fleax AI:</strong> Live video ya live screen chalate waqt kuch bhi poochho—jaise <em>"screen kaise share karein?"</em>, <em>"cam kyu nahi khula?"</em>, ya koi general sawal.
+        </div>
+      </div>
+      <div class="ai-row">
+        <input id="aiQuestionInput" type="text" placeholder="Ask AI anything..." />
+        <button id="aiAskBtn" class="ask-btn" type="button">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const livePill = document.getElementById("livePill");
+    const liveStateText = document.getElementById("liveStateText");
+    const livePageUrl = document.getElementById("livePageUrl");
+    const copyLiveLinkBtn = document.getElementById("copyLiveLinkBtn");
+    const liveVideo = document.getElementById("liveVideo");
+    const stagePlaceholder = document.getElementById("stagePlaceholder");
+    const startCamBtn = document.getElementById("startCamBtn");
+    const startScreenBtn = document.getElementById("startScreenBtn");
+    const stopStreamBtn = document.getElementById("stopStreamBtn");
+    const streamStatus = document.getElementById("streamStatus");
+    const aiChatBox = document.getElementById("aiChatBox");
+    const aiQuestionInput = document.getElementById("aiQuestionInput");
+    const aiAskBtn = document.getElementById("aiAskBtn");
+
+    let activeStream = null;
+
+    function stopCurrentStream() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((track) => track.stop());
+        activeStream = null;
+      }
+      liveVideo.srcObject = null;
+      liveVideo.style.display = "none";
+      stagePlaceholder.style.display = "block";
+      livePill.classList.remove("active");
+      liveStateText.textContent = "OFFLINE";
+    }
+
+    function setStreamActive(stream, label) {
+      stopCurrentStream();
+      activeStream = stream;
+      liveVideo.srcObject = stream;
+      liveVideo.style.display = "block";
+      stagePlaceholder.style.display = "none";
+      livePill.classList.add("active");
+      liveStateText.textContent = "LIVE";
+      streamStatus.textContent = `${label} live chal raha hai.`;
+
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.onended = () => {
+          stopCurrentStream();
+          streamStatus.textContent = "Stream band ho gaya.";
+        };
+      }
+    }
+
+    startCamBtn.addEventListener("click", async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          streamStatus.textContent = "Is browser mein camera API support nahi hai.";
+          return;
+        }
+        const camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+        setStreamActive(camStream, "Live Video (Camera)");
+      } catch (err) {
+        streamStatus.textContent = `Camera permission/error: ${err.message || "Allow camera in browser settings."}`;
+      }
+    });
+
+    startScreenBtn.addEventListener("click", async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          streamStatus.textContent = "Is browser/device par Screen Share (getDisplayMedia) supported nahi hai.";
+          return;
+        }
+        const scrStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: false
+        });
+        setStreamActive(scrStream, "Live Screen");
+      } catch (err) {
+        streamStatus.textContent = `Screen share permission/error: ${err.message || "Screen share cancel ya unsupported."}`;
+      }
+    });
+
+    stopStreamBtn.addEventListener("click", () => {
+      stopCurrentStream();
+      streamStatus.textContent = "Live stream stop kar diya gaya hai.";
+    });
+
+    function generateAiReply(query) {
+      const q = query.toLowerCase();
+      const statusNow = activeStream ? "LIVE chal raha hai" : "abhi OFFLINE hai";
+      if (q.includes("screen")) {
+        return `Screen stream ${statusNow}. "Live Screen" dabane par browser screen share prompt aata hai (agar Android Chrome mein option na aaye toh desktop/supported browser check karein).`;
+      }
+      if (q.includes("cam") || q.includes("video")) {
+        return `Camera stream ${statusNow}. "Live Video (Cam)" dabane par camera permission allow karni hoti hai.`;
+      }
+      return `Abhi live stream ${statusNow}. Aap video, screen, ya apne web page ke layout/features ke baare mein kuch bhi pooch sakte hain.`;
+    }
+
+    aiAskBtn.addEventListener("click", () => {
+      const text = aiQuestionInput.value.trim();
+      if (!text) return;
+      aiChatBox.innerHTML += `<div class="user-msg">${text}</div>`;
+      aiChatBox.innerHTML += `<div class="ai-msg"><strong>Fleax AI:</strong> ${generateAiReply(text)}</div>`;
+      aiQuestionInput.value = "";
+      aiChatBox.scrollTop = aiChatBox.scrollHeight;
+    });
+
+    copyLiveLinkBtn.addEventListener("click", async () => {
+      const urlText = window.location.href.startsWith("http")
+        ? window.location.href
+        : livePageUrl.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(urlText);
+        } else {
+          const inp = document.createElement("input");
+          inp.value = urlText;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+        }
+        copyLiveLinkBtn.textContent = "Link Copied ✓";
+        setTimeout(() => {
+          copyLiveLinkBtn.textContent = "Copy Web Link";
+        }, 2000);
+      } catch (e) {
+        copyLiveLinkBtn.textContent = "Copy Failed";
+      }
+    });
+  </script>
+</body>
+</html>
