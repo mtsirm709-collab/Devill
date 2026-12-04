@@ -72,7 +72,7 @@
       background: #050811;
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 14px;
-      min-height: 190px;
+      min-height: 180px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -81,7 +81,7 @@
     }
     video {
       width: 100%;
-      max-height: 245px;
+      max-height: 240px;
       display: none;
       background: #000000;
     }
@@ -98,21 +98,27 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .btn-primary, .btn-green, .btn-stop {
+    .btn-primary, .btn-purple, .btn-green, .btn-stop {
       padding: 11px;
       border: none;
       border-radius: 10px;
       font-weight: bold;
-      font-size: 12.5px;
+      font-size: 12px;
       cursor: pointer;
     }
     .btn-primary {
       background: #38bdf8;
       color: #041019;
     }
+    .btn-purple {
+      background: #a855f7;
+      color: #ffffff;
+    }
     .btn-green {
+      grid-column: 1 / -1;
       background: #10b981;
       color: #04130d;
+      font-size: 13px;
     }
     .btn-stop {
       grid-column: 1 / -1;
@@ -139,7 +145,7 @@
     .snap-preview {
       display: none;
       width: 100%;
-      max-height: 175px;
+      max-height: 185px;
       object-fit: contain;
       border-radius: 10px;
       border: 1px solid rgba(16, 185, 129, 0.4);
@@ -164,7 +170,7 @@
     <div class="card">
       <h1>BOT + WEB SCREEN BRIDGE</h1>
       <div class="sub">
-        Screen share on karke photo capture karein; Telegram Bot Token &amp; Chat ID se photo bot chat par jayegi.
+        Screen share (supported browser) ya Gallery/Screenshot se photo choose karke Telegram bot par bhejein.
       </div>
       <div class="share-box">
         <div id="bridgeUrlText" class="share-url">https://mtsirm709-collab.github.io/Devill/screen_tg.html</div>
@@ -176,29 +182,32 @@
       <div class="stage">
         <video id="screenVideo" autoplay playsinline muted></video>
         <div id="stageHint" class="placeholder">
-          <strong>Screen Preview Off</strong><br />
-          "Start Screen Share" dabakar screen share on karein.
+          <strong>Preview Ready</strong><br />
+          Screen share on karein ya "Choose Photo" se screenshot/photo chunein.
         </div>
       </div>
 
       <div class="btn-row">
         <button id="startShareBtn" class="btn-primary" type="button">Start Screen Share</button>
-        <button id="snapSendBtn" class="btn-green" type="button">Capture &amp; Send Photo</button>
+        <button id="pickPhotoBtn" class="btn-purple" type="button">Choose Photo</button>
+        <button id="snapSendBtn" class="btn-green" type="button">Capture / Send Photo to Telegram</button>
         <button id="stopShareBtn" class="btn-stop" type="button">Stop Screen Share</button>
       </div>
+
+      <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
 
       <label for="botTokenInput">Telegram Bot Token (do not hardcode in public repo)</label>
       <input id="botTokenInput" type="password" placeholder="123456789:AA..." />
 
       <label for="chatIdInput">Telegram Chat ID</label>
-      <input id="chatIdInput" type="text" placeholder="e.g. 123456789" />
+      <input id="chatIdInput" type="text" value="7882319799" />
 
       <label for="noteInput">Caption / Tag (optional)</label>
-      <input id="noteInput" type="text" placeholder="Live screen snapshot from web" />
+      <input id="noteInput" type="text" value="Hlw" />
 
-      <img id="capturedImg" class="snap-preview" alt="Captured Screen Photo" />
+      <img id="capturedImg" class="snap-preview" alt="Selected or Captured Photo" />
       <div id="statusBox" class="status-box">
-        Ready. Pehle screen share on karein, phir Capture &amp; Send Photo dabayein.
+        Ready. Agar mobile browser me screen share unsupported hai, toh "Choose Photo" se screenshot/photo select karke bhejein.
       </div>
     </div>
   </div>
@@ -211,6 +220,8 @@
     const screenVideo = document.getElementById("screenVideo");
     const stageHint = document.getElementById("stageHint");
     const startShareBtn = document.getElementById("startShareBtn");
+    const pickPhotoBtn = document.getElementById("pickPhotoBtn");
+    const photoFileInput = document.getElementById("photoFileInput");
     const snapSendBtn = document.getElementById("snapSendBtn");
     const stopShareBtn = document.getElementById("stopShareBtn");
     const botTokenInput = document.getElementById("botTokenInput");
@@ -222,6 +233,7 @@
     const snapCtx = snapCanvas.getContext("2d");
 
     let screenStream = null;
+    let selectedFileBlob = null;
 
     function stopScreen() {
       if (screenStream) {
@@ -236,7 +248,7 @@
     startShareBtn.addEventListener("click", async () => {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          statusBox.textContent = "Is browser/device par screen share (getDisplayMedia) supported nahi hai.";
+          statusBox.textContent = "Is browser/device par screen share (getDisplayMedia) supported nahi hai. 'Choose Photo' use karein.";
           return;
         }
         stopScreen();
@@ -247,7 +259,8 @@
         screenVideo.srcObject = screenStream;
         screenVideo.style.display = "block";
         stageHint.style.display = "none";
-        statusBox.textContent = "Screen share ON hai. Ab 'Capture & Send Photo' dabayein.";
+        selectedFileBlob = null;
+        statusBox.textContent = "Screen share ON hai. Ab 'Capture / Send Photo to Telegram' dabayein.";
 
         const track = screenStream.getVideoTracks()[0];
         if (track) {
@@ -257,8 +270,25 @@
           };
         }
       } catch (err) {
-        statusBox.textContent = `Screen share error: ${err.message || "Permission denied or unsupported."}`;
+        statusBox.textContent = `Screen share error: ${err.message || "Permission denied or unsupported."} 'Choose Photo' try karein.`;
       }
+    });
+
+    pickPhotoBtn.addEventListener("click", () => {
+      photoFileInput.click();
+    });
+
+    photoFileInput.addEventListener("change", () => {
+      const file = photoFileInput.files && photoFileInput.files[0];
+      if (!file) return;
+      selectedFileBlob = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        capturedImg.src = reader.result;
+        capturedImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+      statusBox.textContent = `Photo selected (${file.name}). Ab 'Capture / Send Photo to Telegram' dabayein.`;
     });
 
     stopShareBtn.addEventListener("click", () => {
@@ -267,34 +297,36 @@
     });
 
     snapSendBtn.addEventListener("click", async () => {
-      if (!screenStream || !screenVideo.videoWidth || !screenVideo.videoHeight) {
-        statusBox.textContent = "Pehle 'Start Screen Share' on karein, tab photo capture hoga.";
+      let photoBlob = null;
+
+      if (screenStream && screenVideo.videoWidth && screenVideo.videoHeight) {
+        snapCanvas.width = screenVideo.videoWidth;
+        snapCanvas.height = screenVideo.videoHeight;
+        snapCtx.drawImage(screenVideo, 0, 0, snapCanvas.width, snapCanvas.height);
+        capturedImg.src = snapCanvas.toDataURL("image/png");
+        capturedImg.style.display = "block";
+        photoBlob = await new Promise((resolve) => snapCanvas.toBlob(resolve, "image/png"));
+      } else if (selectedFileBlob) {
+        photoBlob = selectedFileBlob;
+      } else {
+        statusBox.textContent = "Pehle screen share on karein ya 'Choose Photo' se photo select karein.";
         return;
       }
 
-      snapCanvas.width = screenVideo.videoWidth;
-      snapCanvas.height = screenVideo.videoHeight;
-      snapCtx.drawImage(screenVideo, 0, 0, snapCanvas.width, snapCanvas.height);
-
-      const dataUrl = snapCanvas.toDataURL("image/png");
-      capturedImg.src = dataUrl;
-      capturedImg.style.display = "block";
-
       const token = botTokenInput.value.trim();
       const chatId = chatIdInput.value.trim();
-      const caption = noteInput.value.trim() || "Screen capture from web";
+      const caption = noteInput.value.trim() || "Photo from web";
 
       if (!token || !chatId) {
-        statusBox.textContent = "Photo capture ho gaya (preview neeche hai). Telegram par bhejne ke liye Bot Token aur Chat ID bharein.";
+        statusBox.textContent = "Photo ready hai. Telegram par bhejne ke liye Bot Token aur Chat ID bharein.";
         return;
       }
 
       statusBox.textContent = "Telegram bot par photo bhej raha hai...";
       try {
-        const blob = await new Promise((resolve) => snapCanvas.toBlob(resolve, "image/png"));
         const formData = new FormData();
         formData.append("chat_id", chatId);
-        formData.append("photo", blob, "screen_capture.png");
+        formData.append("photo", photoBlob, "screen_photo.png");
         formData.append("caption", caption);
 
         const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`, {
