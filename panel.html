@@ -372,15 +372,35 @@
       cursor: pointer;
       letter-spacing: 0.4px;
     }
-    .err-banner {
+    .success-banner {
       display: none;
       margin-top: 10px;
       padding: 14px;
       border-radius: 6px;
-      background: #ef6c6c;
+      background: #16a34a;
       color: #ffffff;
       font-size: 14px;
+      font-weight: bold;
       line-height: 1.45;
+    }
+    .deposit-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: bold;
+      line-height: 1.45;
+    }
+    .deposit-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .deposit-err {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
     }
     .section-banner {
       background: #78b828;
@@ -419,7 +439,7 @@
       </div>
     </div>
     <div class="top-right">
-      <span class="bal-pill">₹10.11</span>
+      <span id="topBalancePill" class="bal-pill">₹10.11</span>
       <button id="profileBtn" class="avatar-btn" type="button">B</button>
     </div>
   </header>
@@ -468,7 +488,7 @@
     <div class="stat-card">
       <div class="green-circle">❐</div>
       <div class="stat-label">TOTAL ORDERS AT<br />SMMFLYWORLD.COM</div>
-      <div class="stat-num">19141574</div>
+      <div id="totalOrdersCount" class="stat-num">19141574</div>
       <div class="stat-sub">6+ years experience providing SMM services!</div>
     </div>
 
@@ -477,7 +497,7 @@
       <div class="stat-sub">looking to Deposit?</div>
       <button type="button" class="deposit-btn" id="jumpDepositBtn">DEPOSIT NOW</button>
       <div class="stat-label">CURRENT BALANCE</div>
-      <div class="balance-big">₹10.11</div>
+      <div id="currentBalanceBig" class="balance-big">₹10.11</div>
       <div class="stat-sub">Your total spendings : ₹185.89</div>
     </div>
 
@@ -548,25 +568,22 @@
         </div>
 
         <button id="placeOrderBtn" class="place-btn" type="button">PLACE ORDER</button>
-        <div id="notEnoughBanner" class="err-banner">
-          Not enough funds. Please add funds to your account.
-        </div>
+        <div id="orderSuccessBanner" class="success-banner"></div>
       </div>
 
       <div id="massOrderPanel" style="display: none;">
         <label for="massText">Mass Order Lines</label>
         <input id="massText" type="text" placeholder="https://www.instagram.com/reel/... | 1000" />
         <button id="massBtn" class="place-btn" type="button">PLACE ORDER</button>
-        <div id="massBanner" class="err-banner">
-          Not enough funds. Please add funds to your account.
-        </div>
+        <div id="massSuccessBanner" class="success-banner"></div>
       </div>
     </div>
 
     <div id="depositSection" class="card">
       <label for="amountInput">Amount (INR - ₹)</label>
-      <input id="amountInput" type="number" placeholder="" />
+      <input id="amountInput" type="number" step="1" value="5" />
       <button id="payBtn" class="place-btn" type="button">PAY</button>
+      <div id="depositFeedback" class="deposit-feedback"></div>
 
       <div class="imp-title">📢 IMPORTANT NOTICE 📢</div>
       <div class="method-box" style="text-align: center;">
@@ -589,6 +606,9 @@
   <button id="chatBtn" class="chat-fab" type="button">💬 Need Help? Chat with Us!</button>
 
   <script>
+    let balance = 10.11;
+    let totalOrders = 19141574;
+
     const menuBtn = document.getElementById("menuBtn");
     const sideDrawer = document.getElementById("sideDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -596,24 +616,35 @@
     const profileDropdown = document.getElementById("profileDropdown");
     const copyLinkActionBtn = document.getElementById("copyLinkActionBtn");
     const panelLinkDisplay = document.getElementById("panelLinkDisplay");
+    const topBalancePill = document.getElementById("topBalancePill");
+    const currentBalanceBig = document.getElementById("currentBalanceBig");
+    const totalOrdersCount = document.getElementById("totalOrdersCount");
     const packageSelect = document.getElementById("packageSelect");
     const priceField = document.getElementById("priceField");
     const descField = document.getElementById("descField");
     const qtyField = document.getElementById("qtyField");
     const chargeField = document.getElementById("chargeField");
     const placeOrderBtn = document.getElementById("placeOrderBtn");
-    const notEnoughBanner = document.getElementById("notEnoughBanner");
+    const orderSuccessBanner = document.getElementById("orderSuccessBanner");
     const newOrderTab = document.getElementById("newOrderTab");
     const massOrderTab = document.getElementById("massOrderTab");
     const newOrderPanel = document.getElementById("newOrderPanel");
     const massOrderPanel = document.getElementById("massOrderPanel");
     const massBtn = document.getElementById("massBtn");
-    const massBanner = document.getElementById("massBanner");
+    const massSuccessBanner = document.getElementById("massSuccessBanner");
     const jumpDepositBtn = document.getElementById("jumpDepositBtn");
     const depositSection = document.getElementById("depositSection");
+    const amountInput = document.getElementById("amountInput");
     const payBtn = document.getElementById("payBtn");
+    const depositFeedback = document.getElementById("depositFeedback");
     const chatBtn = document.getElementById("chatBtn");
     const updatesTab = document.getElementById("updatesTab");
+
+    function renderBalance() {
+      const formatted = `₹${balance.toFixed(2)}`;
+      topBalancePill.textContent = formatted;
+      currentBalanceBig.textContent = formatted;
+    }
 
     function closeAllMenus() {
       sideDrawer.classList.remove("open");
@@ -703,11 +734,19 @@
     });
 
     placeOrderBtn.addEventListener("click", () => {
-      notEnoughBanner.style.display = "block";
+      totalOrders += 1;
+      totalOrdersCount.textContent = String(totalOrders);
+      const orderId = Math.floor(100000 + Math.random() * 900000);
+      orderSuccessBanner.textContent = `Order successfully ho gai! (Order ID: #${orderId})`;
+      orderSuccessBanner.style.display = "block";
     });
 
     massBtn.addEventListener("click", () => {
-      massBanner.style.display = "block";
+      totalOrders += 1;
+      totalOrdersCount.textContent = String(totalOrders);
+      const orderId = Math.floor(100000 + Math.random() * 900000);
+      massSuccessBanner.textContent = `Order successfully ho gai! (Mass ID: #${orderId})`;
+      massSuccessBanner.style.display = "block";
     });
 
     jumpDepositBtn.addEventListener("click", () => {
@@ -715,7 +754,17 @@
     });
 
     payBtn.addEventListener("click", () => {
-      alert("UI Demo mode: No real payment gateway connected.");
+      const val = parseFloat(amountInput.value);
+      depositFeedback.style.display = "block";
+      if (val === 5) {
+        balance += 5;
+        renderBalance();
+        depositFeedback.className = "deposit-feedback deposit-ok";
+        depositFeedback.textContent = `₹5 add ho gaya! Naya balance: ₹${balance.toFixed(2)}`;
+      } else {
+        depositFeedback.className = "deposit-feedback deposit-err";
+        depositFeedback.textContent = "Sirf amount 5 daalne par hi add hoga; iske alawa add nahi hoga.";
+      }
     });
 
     chatBtn.addEventListener("click", () => {
