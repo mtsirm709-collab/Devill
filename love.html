@@ -51,16 +51,41 @@
       margin-bottom: 12px;
     }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       font-size: 26px;
       color: #ff4d8d;
-      text-shadow: 0 0 16px rgba(255, 77, 141, 0.4);
+      text-shadow: 0 0 16px rgba(255, 77, 141, 0.45);
     }
-    .quote {
+    .live-box {
+      min-height: 76px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: rgba(255, 46, 99, 0.08);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .live-pill {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ff75a8;
+      margin-bottom: 6px;
+    }
+    .live-text {
       font-size: 14px;
-      color: #fbcfe8;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      color: #ffe4ef;
+      line-height: 1.45;
+      font-style: italic;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .live-text.fade-out {
+      opacity: 0;
+      transform: translateY(-4px);
     }
     .music-hint {
       font-size: 12.5px;
@@ -106,8 +131,8 @@
       margin-top: 16px;
       padding: 16px;
       border-radius: 12px;
-      background: rgba(12, 8, 18, 0.9);
-      border: 1px solid rgba(255, 77, 141, 0.4);
+      background: rgba(12, 8, 18, 0.92);
+      border: 1px solid rgba(255, 77, 141, 0.45);
       text-align: left;
     }
     .note-box h3 {
@@ -118,7 +143,7 @@
     .note-box p {
       margin: 0;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: #fce7f3;
     }
     .hearts {
@@ -138,12 +163,16 @@
   <div class="card">
     <div class="tag">Special Edition</div>
     <h1>Sirf Tumhare Liye ❤️</h1>
-    <div class="quote">
-      "Arz kiya hai... har pal tumhare saath sabse khaas lagta hai. Screen par kahin bhi tap karo aur surprise dekho."
+
+    <div class="live-box">
+      <div class="live-pill">● Live Dil Ki Baat</div>
+      <div id="liveLine" class="live-text">
+        "Arz kiya hai... bheed mein bhi nazar tumhe hi dhoondhti hai."
+      </div>
     </div>
 
     <div id="musicStatus" class="music-hint">
-      🎵 Best part ke liye ready: Kahin bhi tap karein ya neeche button dabayein.
+      🎵 Arz Kiya Hai — Best part ke liye kahin bhi tap karein!
     </div>
 
     <div class="embed-wrap">
@@ -161,7 +190,7 @@
     <div id="noteBox" class="note-box">
       <h3>Meri Jaana 💕</h3>
       <p>
-        Tum meri smile, meri energy aur meri sabse pyari habit ho. Chahe din kitna bhi busy ya thaka hua ho, tumhari ek baat sab kuch best bana deti hai. Always stay happy & mine!
+        Tum meri sabse pyari muskaan, mera sukoon aur meri zindagi ka sabse khoobsurat hissa ho. Har din tumse baat kiye bina adhoora sa lagta hai. Hamesha aise hi hasti raho aur mere saath raho. ❤️
       </p>
       <div id="heartCount" class="hearts">Love meter: 100% ❤️</div>
     </div>
@@ -177,6 +206,25 @@
     const noteBox = document.getElementById("noteBox");
     const heartCount = document.getElementById("heartCount");
     const musicStatus = document.getElementById("musicStatus");
+    const liveLine = document.getElementById("liveLine");
+
+    const romanticLines = [
+      '"Arz kiya hai... bheed mein bhi nazar tumhe hi dhoondhti hai."',
+      '"Tumhari ek chhoti si muskaan mera poora din roshan kar deti hai."',
+      '"Lafz kam pad jaate hain jab bhi tumhare baare mein sochta hoon."',
+      '"Har gaane ki har beat aaj sirf tumhare naam lagti hai."'
+    ];
+
+    let lineIndex = 0;
+    setInterval(() => {
+      liveLine.classList.add("fade-out");
+      setTimeout(() => {
+        lineIndex = (lineIndex + 1) % romanticLines.length;
+        liveLine.textContent = romanticLines[lineIndex];
+        liveLine.classList.remove("fade-out");
+      }, 350);
+    }, 3600);
+
     let clicks = 0;
     let unmutedOnce = false;
 
