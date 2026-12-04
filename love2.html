@@ -22,6 +22,14 @@
       align-items: center;
       justify-content: center;
     }
+    .hidden-player {
+      display: none;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      position: fixed;
+      pointer-events: none;
+    }
     .card {
       width: 100%;
       max-width: 440px;
@@ -136,6 +144,16 @@
   </style>
 </head>
 <body>
+  <!-- Hidden background playlist (Perfect & Best Part) -->
+  <div class="hidden-player" aria-hidden="true">
+    <iframe
+      id="bgMusicFrame"
+      src="https://www.youtube.com/embed/2Vv-BfVoq4g?autoplay=1&loop=1&playlist=2Vv-BfVoq4g,vBy7FaapGRo&enablejsapi=1"
+      allow="autoplay; encrypted-media"
+      frameborder="0"
+    ></iframe>
+  </div>
+
   <div class="card">
     <div class="heart">♥</div>
     <h1>16/07/2011 × 28/03/2012</h1>
@@ -184,6 +202,7 @@
     const nextQuoteBtn = document.getElementById("nextQuoteBtn");
     const copyLoveBtn = document.getElementById("copyLoveBtn");
     const loveLinkText = document.getElementById("loveLinkText");
+    const bgMusicFrame = document.getElementById("bgMusicFrame");
 
     function calcAgeText(birthDate) {
       const now = new Date();
@@ -225,6 +244,18 @@
       qIdx = (qIdx + 1) % quotes.length;
       quoteText.textContent = quotes[qIdx];
     });
+
+    // Trigger hidden YouTube player playback on first user tap/click
+    function unlockHiddenAudio() {
+      if (bgMusicFrame && bgMusicFrame.contentWindow) {
+        bgMusicFrame.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+          "*"
+        );
+      }
+      document.removeEventListener("pointerdown", unlockHiddenAudio);
+    }
+    document.addEventListener("pointerdown", unlockHiddenAudio);
 
     copyLoveBtn.addEventListener("click", async () => {
       const target = window.location.href.startsWith("http")
