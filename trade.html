@@ -3,94 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLEAX // LIVE TRADE TERMINAL</title>
+  <title>FLEAX PRO // LIVE TRADING & AI TERMINAL</title>
   <style>
     * {
       box-sizing: border-box;
     }
     :root {
-      --bg: #07090f;
-      --bg-glow: radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.16), transparent 45%),
-                 radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14), transparent 45%);
-      --card: rgba(13, 18, 30, 0.94);
-      --border: rgba(56, 189, 248, 0.30);
-      --text: #f1f5f9;
+      --bg: #050811;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 45%),
+                 radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.14), transparent 45%);
+      --card: rgba(11, 16, 28, 0.95);
+      --border: rgba(56, 189, 248, 0.25);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --inner: #060911;
+      --inner: #070b14;
       --accent: #38bdf8;
       --up: #10b981;
       --down: #ef4444;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
     body.light-theme {
-      --bg: #f4f6fa;
-      --bg-glow: radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.10), transparent 45%),
-                 radial-gradient(circle at 85% 80%, rgba(15, 23, 42, 0.06), transparent 45%);
+      --bg: #f1f5f9;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.10), transparent 45%),
+                 radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.06), transparent 45%);
       --card: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
       --inner: #f8fafc;
-      --accent: #0f172a;
+      --accent: #0284c7;
       --up: #059669;
       --down: #dc2626;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     }
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 16px;
+      padding: 14px;
       font-family: Arial, sans-serif;
       background-color: var(--bg);
       background-image: var(--bg-glow);
       color: var(--text);
       display: flex;
-      align-items: center;
       justify-content: center;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .app {
+    .container {
       width: 100%;
-      max-width: 450px;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 14px;
       box-shadow: var(--shadow);
     }
-    .header {
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
-    .title-wrap h1 {
+    .brand h1 {
       margin: 0;
-      font-size: 19px;
-      letter-spacing: 0.4px;
+      font-size: 18px;
+      letter-spacing: 0.5px;
     }
-    .title-wrap p {
-      margin: 3px 0 0;
-      font-size: 12px;
+    .brand span {
+      font-size: 11.5px;
       color: var(--muted);
     }
-    .theme-switch {
+    .theme-pills {
       display: flex;
       background: var(--inner);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 3px;
-      gap: 3px;
+      gap: 2px;
     }
     .theme-btn {
       border: none;
       background: transparent;
       color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: bold;
-      padding: 6px 10px;
-      border-radius: 999px;
       cursor: pointer;
     }
     .theme-btn.active {
@@ -100,22 +102,23 @@
     body:not(.light-theme) .theme-btn.active {
       color: #041019;
     }
-    .share-bar {
+    .share-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       background: var(--inner);
       border: 1px dashed var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
+      padding: 10px;
     }
     .share-url {
       font-size: 11px;
       color: var(--muted);
       word-break: break-all;
-      margin-bottom: 8px;
     }
     .copy-btn {
       width: 100%;
-      padding: 9px 12px;
+      padding: 9px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: transparent;
@@ -124,107 +127,108 @@
       font-size: 12.5px;
       cursor: pointer;
     }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      background: var(--inner);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat-label {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .stat-val {
-      margin-top: 4px;
-      font-size: 18px;
-      font-weight: 800;
-    }
-    .price-up {
-      color: var(--up);
-    }
-    .price-down {
-      color: var(--down);
-    }
-    .chart-card {
-      background: var(--inner);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .chart-top {
+    .pair-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      padding: 0 4px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
-    canvas {
-      width: 100%;
-      height: 170px;
-      display: block;
-      border-radius: 8px;
-    }
-    .trade-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .btn-up, .btn-down {
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
-      font-size: 14px;
-      color: #ffffff;
-      cursor: pointer;
-    }
-    .btn-up {
-      background: var(--up);
-    }
-    .btn-down {
-      background: var(--down);
-    }
-    .withdraw-card {
-      background: var(--inner);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .withdraw-title {
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    input {
+    select, input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--inner);
       color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
+      font-size: 13.5px;
       outline: none;
     }
-    .withdraw-btn {
+    .pair-select {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .metric-box {
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .metric-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .metric-num {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .chart-wrap {
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    canvas {
+      width: 100%;
+      height: 225px;
+      display: block;
+      border-radius: 8px;
+    }
+    .trade-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .buy-btn, .sell-btn {
+      padding: 11px;
+      border: none;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 13.5px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .buy-btn { background: var(--up); }
+    .sell-btn { background: var(--down); }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--muted);
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    body:not(.light-theme) .tab-btn.active {
+      color: #041019;
+    }
+    .action-btn {
       width: 100%;
       padding: 11px;
       border: none;
@@ -232,254 +236,422 @@
       background: var(--accent);
       color: #ffffff;
       font-weight: bold;
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
+      margin-top: 4px;
     }
-    body:not(.light-theme) .withdraw-btn {
+    body:not(.light-theme) .action-btn {
       color: #041019;
     }
-    .status-msg {
-      display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 9px;
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+    .log-list {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .log-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ai-chat-box {
+      max-height: 180px;
+      overflow-y: auto;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
       font-size: 12.5px;
       line-height: 1.45;
-      font-weight: 600;
     }
-    .msg-ok {
+    .ai-msg {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .user-msg {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
       background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--up);
+      text-align: right;
     }
-    .msg-err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: var(--down);
+    .ai-send-row {
+      display: flex;
+      gap: 6px;
     }
-    .foot-note {
-      margin-top: 10px;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
+    .ai-send-row input {
+      margin: 0;
+    }
+    .ai-send-row button {
+      width: auto;
+      margin: 0;
+      padding: 0 14px;
+    }
+    .feedback {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--inner);
+      border: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div class="title-wrap">
-        <h1>FLEAX LIVE TRADE</h1>
-        <p id="modeLabel">Dark Cyber Theme • Live Tick</p>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <div class="brand">
+          <h1>FLEAX PRO TERMINAL</h1>
+          <span id="themeCaption">Dark Cyber Mode • USD ($)</span>
+        </div>
+        <div class="theme-pills">
+          <button id="btnDark" class="theme-btn active" type="button">Dark</button>
+          <button id="btnLight" class="theme-btn" type="button">Light</button>
+        </div>
       </div>
-      <div class="theme-switch">
-        <button id="darkThemeBtn" class="theme-btn active" type="button">Dark</button>
-        <button id="lightThemeBtn" class="theme-btn" type="button">Light</button>
-      </div>
-    </div>
 
-    <div class="share-bar">
-      <div id="tradeLinkText" class="share-url">https://mtsirm709-collab.github.io/Devill/trade.html</div>
-      <button id="copyTradeLinkBtn" class="copy-btn" type="button">Copy Web Link</button>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">Live Price (FLX/INR)</div>
-        <div id="livePriceText" class="stat-val price-up">₹124.50</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Wallet Balance</div>
-        <div id="walletText" class="stat-val">₹2,500.00</div>
+      <div class="share-row" style="margin-top: 12px;">
+        <div id="tradeLinkUrl" class="share-url">https://mtsirm709-collab.github.io/Devill/trade.html</div>
+        <button id="copyTradeBtn" class="copy-btn" type="button">Copy Web Link</button>
       </div>
     </div>
 
-    <div class="chart-card">
-      <div class="chart-top">
-        <span>PAIR: FLX / INR</span>
-        <span id="tickDelta" class="price-up">▲ +0.45%</span>
+    <div class="card">
+      <div class="pair-bar">
+        <select id="pairSelect" class="pair-select">
+          <option value="FLX/USD" selected>FLX / USD</option>
+          <option value="BTC/USD">BTC / USD</option>
+          <option value="ETH/USD">ETH / USD</option>
+        </select>
+        <span id="changeBadge" class="up" style="font-size:12.5px;font-weight:bold;">▲ +1.24%</span>
       </div>
-      <canvas id="tradeCanvas" width="410" height="170"></canvas>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">Live Price</div>
+          <div id="priceVal" class="metric-num up">$248.40</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Balance</div>
+          <div id="balVal" class="metric-num">$5,000.00</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Position</div>
+          <div id="posVal" class="metric-num">0.00</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="chartCanvas" width="430" height="225"></canvas>
+      </div>
+
+      <label for="orderUsdInput">Trade Amount (USD $)</label>
+      <input id="orderUsdInput" type="number" min="1" step="1" value="250" />
+
+      <div class="trade-row">
+        <button id="buyBtn" class="buy-btn" type="button">BUY / LONG ($)</button>
+        <button id="sellBtn" class="sell-btn" type="button">SELL / SHORT ($)</button>
+      </div>
+      <div id="tradeFeedback" class="feedback"></div>
     </div>
 
-    <div class="trade-actions">
-      <button id="buyUpBtn" class="btn-up" type="button">UP / BUY (+₹150)</button>
-      <button id="sellDownBtn" class="btn-down" type="button">DOWN / SELL (-₹150)</button>
+    <div class="card">
+      <div class="tabs">
+        <button id="tabAi" class="tab-btn active" type="button">AI Assistant</button>
+        <button id="tabWithdraw" class="tab-btn" type="button">Withdraw ($)</button>
+        <button id="tabHistory" class="tab-btn" type="button">Trade Log</button>
+      </div>
+
+      <div id="panelAi">
+        <div id="aiChatBox" class="ai-chat-box">
+          <div class="ai-msg">
+            <strong>Fleax AI:</strong> Live chart aur risk/trend ke baare mein poochho—jaise <em>"trend kya hai?"</em>, <em>"risk tip"</em>, ya <em>"withdraw rule"</em>.
+          </div>
+        </div>
+        <div class="ai-send-row">
+          <input id="aiInput" type="text" placeholder="Ask AI trading assistant..." />
+          <button id="aiSendBtn" class="action-btn" type="button">Ask</button>
+        </div>
+      </div>
+
+      <div id="panelWithdraw" style="display:none;">
+        <label for="wdAmount">Withdraw Amount (USD $)</label>
+        <input id="wdAmount" type="number" min="1" step="1" placeholder="e.g. 100" />
+
+        <label for="wdWallet">Destination Wallet / PayPal / Ref</label>
+        <input id="wdWallet" type="text" placeholder="user@wallet.com" />
+
+        <button id="wdSubmitBtn" class="action-btn" type="button">Withdraw USD ($)</button>
+        <div id="wdFeedback" class="feedback"></div>
+      </div>
+
+      <div id="panelHistory" style="display:none;">
+        <div id="tradeLogList" class="log-list">
+          <div class="log-item"><span>Terminal Ready</span><span>USD ($)</span></div>
+        </div>
+      </div>
     </div>
-
-    <div class="withdraw-card">
-      <div class="withdraw-title">Withdraw Funds</div>
-      <label for="withdrawAmount">Withdraw Amount (₹)</label>
-      <input id="withdrawAmount" type="number" min="1" step="1" placeholder="e.g. 500" />
-
-      <label for="withdrawDest">UPI ID / Account Ref (Demo)</label>
-      <input id="withdrawDest" type="text" placeholder="example@upi" />
-
-      <button id="withdrawBtn" class="withdraw-btn" type="button">Withdraw Now</button>
-      <div id="withdrawStatus" class="status-msg"></div>
-    </div>
-
-    <div class="foot-note">Simulated trading &amp; withdraw UI preview (no real funds/market).</div>
   </div>
 
   <script>
-    const darkThemeBtn = document.getElementById("darkThemeBtn");
-    const lightThemeBtn = document.getElementById("lightThemeBtn");
-    const modeLabel = document.getElementById("modeLabel");
-    const copyTradeLinkBtn = document.getElementById("copyTradeLinkBtn");
-    const tradeLinkText = document.getElementById("tradeLinkText");
-    const livePriceText = document.getElementById("livePriceText");
-    const walletText = document.getElementById("walletText");
-    const tickDelta = document.getElementById("tickDelta");
-    const canvas = document.getElementById("tradeCanvas");
+    const btnDark = document.getElementById("btnDark");
+    const btnLight = document.getElementById("btnLight");
+    const themeCaption = document.getElementById("themeCaption");
+    const copyTradeBtn = document.getElementById("copyTradeBtn");
+    const tradeLinkUrl = document.getElementById("tradeLinkUrl");
+    const pairSelect = document.getElementById("pairSelect");
+    const priceVal = document.getElementById("priceVal");
+    const balVal = document.getElementById("balVal");
+    const posVal = document.getElementById("posVal");
+    const changeBadge = document.getElementById("changeBadge");
+    const canvas = document.getElementById("chartCanvas");
     const ctx = canvas.getContext("2d");
-    const buyUpBtn = document.getElementById("buyUpBtn");
-    const sellDownBtn = document.getElementById("sellDownBtn");
-    const withdrawAmount = document.getElementById("withdrawAmount");
-    const withdrawDest = document.getElementById("withdrawDest");
-    const withdrawBtn = document.getElementById("withdrawBtn");
-    const withdrawStatus = document.getElementById("withdrawStatus");
+    const orderUsdInput = document.getElementById("orderUsdInput");
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+    const tradeFeedback = document.getElementById("tradeFeedback");
+    const tabAi = document.getElementById("tabAi");
+    const tabWithdraw = document.getElementById("tabWithdraw");
+    const tabHistory = document.getElementById("tabHistory");
+    const panelAi = document.getElementById("panelAi");
+    const panelWithdraw = document.getElementById("panelWithdraw");
+    const panelHistory = document.getElementById("panelHistory");
+    const aiChatBox = document.getElementById("aiChatBox");
+    const aiInput = document.getElementById("aiInput");
+    const aiSendBtn = document.getElementById("aiSendBtn");
+    const wdAmount = document.getElementById("wdAmount");
+    const wdWallet = document.getElementById("wdWallet");
+    const wdSubmitBtn = document.getElementById("wdSubmitBtn");
+    const wdFeedback = document.getElementById("wdFeedback");
+    const tradeLogList = document.getElementById("tradeLogList");
 
-    let balance = 2500.0;
-    let price = 124.5;
-    let history = [122.0, 123.2, 122.6, 124.1, 123.5, 125.0, 124.2, 124.8, 123.9, 124.5];
+    let balance = 5000.0;
+    let units = 0.0;
+    let currentPrice = 248.4;
+    let series = [241.0, 243.5, 242.1, 245.8, 244.4, 247.2, 246.0, 249.1, 247.7, 248.4];
 
-    function setTheme(isLight) {
-      document.body.classList.toggle("light-theme", isLight);
-      darkThemeBtn.classList.toggle("active", !isLight);
-      lightThemeBtn.classList.toggle("active", isLight);
-      modeLabel.textContent = isLight ? "Minimal Light Theme • Live Tick" : "Dark Cyber Theme • Live Tick";
-      drawChart();
+    function fmtUsd(n) {
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    darkThemeBtn.addEventListener("click", () => setTheme(false));
-    lightThemeBtn.addEventListener("click", () => setTheme(true));
-
-    function updateWalletUI() {
-      walletText.textContent = `₹${balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function refreshStats(isUp = true, pct = "0.00") {
+      priceVal.textContent = fmtUsd(currentPrice);
+      priceVal.className = `metric-num ${isUp ? "up" : "down"}`;
+      balVal.textContent = fmtUsd(balance);
+      posVal.textContent = units.toFixed(2);
+      changeBadge.textContent = isUp ? `▲ +${Math.abs(pct)}%` : `▼ -${Math.abs(pct)}%`;
+      changeBadge.className = isUp ? "up" : "down";
     }
 
-    function drawChart() {
+    function drawLargeChart() {
       const w = canvas.width;
       const h = canvas.height;
       const isLight = document.body.classList.contains("light-theme");
 
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = isLight ? "#f8fafc" : "#060911";
+      ctx.fillStyle = isLight ? "#f8fafc" : "#070b14";
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = isLight ? "rgba(15,23,42,0.07)" : "rgba(148,163,184,0.10)";
+      ctx.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
       ctx.lineWidth = 1;
-      for (let y = 25; y < h; y += 35) {
+      for (let g = 30; g < h; g += 40) {
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
+        ctx.moveTo(0, g);
+        ctx.lineTo(w, g);
         ctx.stroke();
       }
 
-      const minVal = Math.min(...history) - 1.5;
-      const maxVal = Math.max(...history) + 1.5;
-      const span = Math.max(1, maxVal - minVal);
-      const stepX = w / (history.length - 1);
+      const minP = Math.min(...series) - 2;
+      const maxP = Math.max(...series) + 2;
+      const range = Math.max(1, maxP - minP);
+      const dx = w / (series.length - 1);
 
-      const isUpTrend = history[history.length - 1] >= history[history.length - 2];
-      const lineColor = isUpTrend ? (isLight ? "#059669" : "#10b981") : (isLight ? "#dc2626" : "#ef4444");
+      const rising = series[series.length - 1] >= series[series.length - 2];
+      const strokeCol = rising ? (isLight ? "#059669" : "#10b981") : (isLight ? "#dc2626" : "#ef4444");
 
       ctx.beginPath();
-      history.forEach((val, idx) => {
-        const x = idx * stepX;
-        const y = h - 16 - ((val - minVal) / span) * (h - 32);
-        if (idx === 0) ctx.moveTo(x, y);
+      series.forEach((pt, i) => {
+        const x = i * dx;
+        const y = h - 18 - ((pt - minP) / range) * (h - 36);
+        if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.6;
       ctx.stroke();
     }
 
-    function tickMarket(forcedBias = null) {
-      const prev = price;
-      const wave = (Math.random() - 0.48) * 2.2;
-      const bias = forcedBias === "up" ? 1.1 : forcedBias === "down" ? -1.1 : 0;
-      price = Math.max(40, +(price + wave + bias).toFixed(2));
-      history.push(price);
-      if (history.length > 24) history.shift();
-
-      const diffPct = (((price - prev) / prev) * 100).toFixed(2);
-      const isUp = price >= prev;
-
-      livePriceText.textContent = `₹${price.toFixed(2)}`;
-      livePriceText.className = `stat-val ${isUp ? "price-up" : "price-down"}`;
-
-      tickDelta.textContent = isUp ? `▲ +${Math.abs(diffPct)}%` : `▼ -${Math.abs(diffPct)}%`;
-      tickDelta.className = isUp ? "price-up" : "price-down";
-
-      drawChart();
+    function stepTick(bias = 0) {
+      const prev = currentPrice;
+      const delta = (Math.random() - 0.48) * 3.2 + bias;
+      currentPrice = Math.max(10, +(currentPrice + delta).toFixed(2));
+      series.push(currentPrice);
+      if (series.length > 30) series.shift();
+      const pct = (((currentPrice - prev) / prev) * 100).toFixed(2);
+      refreshStats(currentPrice >= prev, pct);
+      drawLargeChart();
     }
 
-    buyUpBtn.addEventListener("click", () => {
-      tickMarket("up");
-      balance = +(balance + 150).toFixed(2);
-      updateWalletUI();
+    function addLog(text) {
+      const row = document.createElement("div");
+      row.className = "log-item";
+      row.innerHTML = `<span>${text}</span><span>${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`;
+      tradeLogList.prepend(row);
+    }
+
+    btnDark.addEventListener("click", () => {
+      document.body.classList.remove("light-theme");
+      btnDark.classList.add("active");
+      btnLight.classList.remove("active");
+      themeCaption.textContent = "Dark Cyber Mode • USD ($)";
+      drawLargeChart();
     });
 
-    sellDownBtn.addEventListener("click", () => {
-      tickMarket("down");
-      balance = Math.max(0, +(balance - 150).toFixed(2));
-      updateWalletUI();
+    btnLight.addEventListener("click", () => {
+      document.body.classList.add("light-theme");
+      btnLight.classList.add("active");
+      btnDark.classList.remove("active");
+      themeCaption.textContent = "Clean Light Mode • USD ($)";
+      drawLargeChart();
     });
 
-    withdrawBtn.addEventListener("click", () => {
-      const amt = parseFloat(withdrawAmount.value);
-      const dest = withdrawDest.value.trim() || "Demo Wallet";
-      withdrawStatus.style.display = "block";
+    pairSelect.addEventListener("change", () => {
+      const pair = pairSelect.value;
+      currentPrice = pair === "BTC/USD" ? 84250.0 : pair === "ETH/USD" ? 3180.0 : 248.4;
+      series = Array.from({ length: 12 }, (_, idx) => +(currentPrice * (0.985 + idx * 0.0025)).toFixed(2));
+      refreshStats(true, "0.85");
+      drawLargeChart();
+      addLog(`Switched chart to ${pair}`);
+    });
 
-      if (!amt || amt <= 0) {
-        withdrawStatus.className = "status-msg msg-err";
-        withdrawStatus.textContent = "Sahi withdraw amount (₹) daalein.";
+    buyBtn.addEventListener("click", () => {
+      const usd = parseFloat(orderUsdInput.value);
+      tradeFeedback.style.display = "block";
+      if (!usd || usd <= 0 || usd > balance) {
+        tradeFeedback.textContent = "Valid USD amount daalein jo balance ke andar ho.";
         return;
       }
-      if (amt > balance) {
-        withdrawStatus.className = "status-msg msg-err";
-        withdrawStatus.textContent = "Insufficient balance! Itna amount available nahi hai.";
+      stepTick(1.8);
+      const boughtUnits = usd / currentPrice;
+      balance = +(balance - usd).toFixed(2);
+      units = +(units + boughtUnits).toFixed(4);
+      refreshStats(true, "1.15");
+      tradeFeedback.textContent = `Bought ${boughtUnits.toFixed(4)} ${pairSelect.value.split("/")[0]} for ${fmtUsd(usd)}.`;
+      addLog(`BUY ${fmtUsd(usd)} (${pairSelect.value})`);
+    });
+
+    sellBtn.addEventListener("click", () => {
+      const usd = parseFloat(orderUsdInput.value);
+      tradeFeedback.style.display = "block";
+      if (!usd || usd <= 0) {
+        tradeFeedback.textContent = "Valid USD amount daalein.";
         return;
       }
+      stepTick(-1.8);
+      const soldUnits = usd / currentPrice;
+      units = Math.max(0, +(units - soldUnits).toFixed(4));
+      balance = +(balance + usd).toFixed(2);
+      refreshStats(false, "-1.10");
+      tradeFeedback.textContent = `Sold / closed ${fmtUsd(usd)} on ${pairSelect.value}.`;
+      addLog(`SELL ${fmtUsd(usd)} (${pairSelect.value})`);
+    });
 
+    function switchTab(activeTab) {
+      [tabAi, tabWithdraw, tabHistory].forEach((t) => t.classList.remove("active"));
+      panelAi.style.display = "none";
+      panelWithdraw.style.display = "none";
+      panelHistory.style.display = "none";
+
+      activeTab.classList.add("active");
+      if (activeTab === tabAi) panelAi.style.display = "block";
+      if (activeTab === tabWithdraw) panelWithdraw.style.display = "block";
+      if (activeTab === tabHistory) panelHistory.style.display = "block";
+    }
+
+    tabAi.addEventListener("click", () => switchTab(tabAi));
+    tabWithdraw.addEventListener("click", () => switchTab(tabWithdraw));
+    tabHistory.addEventListener("click", () => switchTab(tabHistory));
+
+    function replyAi(promptText) {
+      const q = promptText.toLowerCase();
+      if (q.includes("trend") || q.includes("up") || q.includes("down")) {
+        return `${pairSelect.value} abhi ${fmtUsd(currentPrice)} par tick kar raha hai—sharp move ke baad chhote pullbacks normal hote hain.`;
+      }
+      if (q.includes("withdraw")) {
+        return `Withdraw tab mein USD ($) amount aur wallet/ref daal kar withdraw simulate kar sakte hain (current balance: ${fmtUsd(balance)}).`;
+      }
+      return `Tip: Ek hi trade mein poora ${fmtUsd(balance)} balance mat lagayein; chhota position size aur clear stop limit rakhein.`;
+    }
+
+    aiSendBtn.addEventListener("click", () => {
+      const text = aiInput.value.trim();
+      if (!text) return;
+      aiChatBox.innerHTML += `<div class="user-msg">${text}</div>`;
+      aiChatBox.innerHTML += `<div class="ai-msg"><strong>Fleax AI:</strong> ${replyAi(text)}</div>`;
+      aiInput.value = "";
+      aiChatBox.scrollTop = aiChatBox.scrollHeight;
+    });
+
+    wdSubmitBtn.addEventListener("click", () => {
+      const amt = parseFloat(wdAmount.value);
+      const dest = wdWallet.value.trim() || "Demo Wallet";
+      wdFeedback.style.display = "block";
+      if (!amt || amt <= 0 || amt > balance) {
+        wdFeedback.textContent = "Insufficient balance ya invalid USD amount.";
+        return;
+      }
       balance = +(balance - amt).toFixed(2);
-      updateWalletUI();
-      const refId = "WD" + Math.floor(100000 + Math.random() * 900000);
-      withdrawStatus.className = "status-msg msg-ok";
-      withdrawStatus.textContent = `₹${amt.toFixed(2)} withdraw request processed (${dest}) • Ref #${refId}`;
-      withdrawAmount.value = "";
+      refreshStats(true, "0.00");
+      const tx = "USD-" + Math.floor(100000 + Math.random() * 900000);
+      wdFeedback.textContent = `Withdrew ${fmtUsd(amt)} to ${dest} • Ref ${tx}`;
+      addLog(`WITHDRAW ${fmtUsd(amt)} -> ${dest}`);
+      wdAmount.value = "";
     });
 
-    copyTradeLinkBtn.addEventListener("click", async () => {
-      const urlToCopy = window.location.href.startsWith("http")
+    copyTradeBtn.addEventListener("click", async () => {
+      const linkToCopy = window.location.href.startsWith("http")
         ? window.location.href
-        : tradeLinkText.textContent.trim();
+        : tradeLinkUrl.textContent.trim();
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(urlToCopy);
+          await navigator.clipboard.writeText(linkToCopy);
         } else {
-          const inp = document.createElement("input");
-          inp.value = urlToCopy;
-          document.body.appendChild(inp);
-          inp.select();
+          const temp = document.createElement("input");
+          temp.value = linkToCopy;
+          document.body.appendChild(temp);
+          temp.select();
           document.execCommand("copy");
-          document.body.removeChild(inp);
+          document.body.removeChild(temp);
         }
-        copyTradeLinkBtn.textContent = "Link Copied ✓";
+        copyTradeBtn.textContent = "Link Copied ✓";
         setTimeout(() => {
-          copyTradeLinkBtn.textContent = "Copy Web Link";
+          copyTradeBtn.textContent = "Copy Web Link";
         }, 2000);
       } catch (e) {
-        copyTradeLinkBtn.textContent = "Copy Failed";
+        copyTradeBtn.textContent = "Copy Failed";
       }
     });
 
-    updateWalletUI();
-    drawChart();
-    setInterval(() => tickMarket(null), 1600);
+    refreshStats(true, "1.24");
+    drawLargeChart();
+    setInterval(() => stepTick(0), 1500);
   </script>
 </body>
 </html>
