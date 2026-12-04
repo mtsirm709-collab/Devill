@@ -144,11 +144,11 @@
   </style>
 </head>
 <body>
-  <!-- Hidden background playlist (Perfect & Best Part) -->
+  <!-- Hidden background player: perfect-ed_sheeran(lyrics) - Naimax Lyrics -->
   <div class="hidden-player" aria-hidden="true">
     <iframe
       id="bgMusicFrame"
-      src="https://www.youtube.com/embed/2Vv-BfVoq4g?autoplay=1&loop=1&playlist=2Vv-BfVoq4g,vBy7FaapGRo&enablejsapi=1"
+      src="https://www.youtube.com/embed/7eJ5mB_Itnk?autoplay=1&loop=1&playlist=7eJ5mB_Itnk&enablejsapi=1"
       allow="autoplay; encrypted-media"
       frameborder="0"
     ></iframe>
@@ -245,7 +245,6 @@
       quoteText.textContent = quotes[qIdx];
     });
 
-    // Trigger hidden YouTube player playback on first user tap/click
     function unlockHiddenAudio() {
       if (bgMusicFrame && bgMusicFrame.contentWindow) {
         bgMusicFrame.contentWindow.postMessage(
