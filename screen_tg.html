@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLEAX // SCREEN SHARE & TELEGRAM PHOTO</title>
+  <title>FLEAX // BOT + WEB SCREEN BRIDGE</title>
   <style>
     * {
       box-sizing: border-box;
@@ -72,7 +72,7 @@
       background: #050811;
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 14px;
-      min-height: 195px;
+      min-height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -81,7 +81,7 @@
     }
     video {
       width: 100%;
-      max-height: 250px;
+      max-height: 245px;
       display: none;
       background: #000000;
     }
@@ -139,7 +139,7 @@
     .snap-preview {
       display: none;
       width: 100%;
-      max-height: 180px;
+      max-height: 175px;
       object-fit: contain;
       border-radius: 10px;
       border: 1px solid rgba(16, 185, 129, 0.4);
@@ -162,13 +162,13 @@
 <body>
   <div class="container">
     <div class="card">
-      <h1>SCREEN SHARE → TELEGRAM PHOTO</h1>
+      <h1>BOT + WEB SCREEN BRIDGE</h1>
       <div class="sub">
-        Screen share on karke photo capture karein; Bot Token &amp; Chat ID dene par photo Telegram par bhejega.
+        Screen share on karke photo capture karein; Telegram Bot Token &amp; Chat ID se photo bot chat par jayegi.
       </div>
       <div class="share-box">
-        <div id="tgPageLinkText" class="share-url">https://mtsirm709-collab.github.io/Devill/screen_tg.html</div>
-        <button id="copyTgLinkBtn" class="copy-btn" type="button">Copy Web Link</button>
+        <div id="bridgeUrlText" class="share-url">https://mtsirm709-collab.github.io/Devill/screen_tg.html</div>
+        <button id="copyBridgeBtn" class="copy-btn" type="button">Copy Web Link</button>
       </div>
     </div>
 
@@ -187,15 +187,18 @@
         <button id="stopShareBtn" class="btn-stop" type="button">Stop Screen Share</button>
       </div>
 
-      <label for="botTokenInput">Telegram Bot Token (optional for Telegram send)</label>
+      <label for="botTokenInput">Telegram Bot Token (do not hardcode in public repo)</label>
       <input id="botTokenInput" type="password" placeholder="123456789:AA..." />
 
       <label for="chatIdInput">Telegram Chat ID</label>
       <input id="chatIdInput" type="text" placeholder="e.g. 123456789" />
 
+      <label for="noteInput">Caption / Tag (optional)</label>
+      <input id="noteInput" type="text" placeholder="Live screen snapshot from web" />
+
       <img id="capturedImg" class="snap-preview" alt="Captured Screen Photo" />
       <div id="statusBox" class="status-box">
-        Ready. Continuous live screen video ke liye backend/WebRTC server chahiye; yahan se screen photo capture aur Telegram send hota hai.
+        Ready. Pehle screen share on karein, phir Capture &amp; Send Photo dabayein.
       </div>
     </div>
   </div>
@@ -203,8 +206,8 @@
   <canvas id="snapCanvas" style="display:none;"></canvas>
 
   <script>
-    const tgPageLinkText = document.getElementById("tgPageLinkText");
-    const copyTgLinkBtn = document.getElementById("copyTgLinkBtn");
+    const bridgeUrlText = document.getElementById("bridgeUrlText");
+    const copyBridgeBtn = document.getElementById("copyBridgeBtn");
     const screenVideo = document.getElementById("screenVideo");
     const stageHint = document.getElementById("stageHint");
     const startShareBtn = document.getElementById("startShareBtn");
@@ -212,6 +215,7 @@
     const stopShareBtn = document.getElementById("stopShareBtn");
     const botTokenInput = document.getElementById("botTokenInput");
     const chatIdInput = document.getElementById("chatIdInput");
+    const noteInput = document.getElementById("noteInput");
     const capturedImg = document.getElementById("capturedImg");
     const statusBox = document.getElementById("statusBox");
     const snapCanvas = document.getElementById("snapCanvas");
@@ -278,19 +282,20 @@
 
       const token = botTokenInput.value.trim();
       const chatId = chatIdInput.value.trim();
+      const caption = noteInput.value.trim() || "Screen capture from web";
 
       if (!token || !chatId) {
-        statusBox.textContent = "Screen photo capture ho gaya (preview neeche dikh raha hai). Telegram par bhejne ke liye Bot Token aur Chat ID bharein.";
+        statusBox.textContent = "Photo capture ho gaya (preview neeche hai). Telegram par bhejne ke liye Bot Token aur Chat ID bharein.";
         return;
       }
 
-      statusBox.textContent = "Telegram par photo bhej raha hai...";
+      statusBox.textContent = "Telegram bot par photo bhej raha hai...";
       try {
         const blob = await new Promise((resolve) => snapCanvas.toBlob(resolve, "image/png"));
         const formData = new FormData();
         formData.append("chat_id", chatId);
         formData.append("photo", blob, "screen_capture.png");
-        formData.append("caption", "Captured from web screen share");
+        formData.append("caption", caption);
 
         const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`, {
           method: "POST",
@@ -303,14 +308,14 @@
           statusBox.textContent = `Telegram error: ${result.description || "Send failed"}`;
         }
       } catch (err) {
-        statusBox.textContent = `Network/Telegram request error: ${err.message || "Failed"}`;
+        statusBox.textContent = `Request error: ${err.message || "Failed"}`;
       }
     });
 
-    copyTgLinkBtn.addEventListener("click", async () => {
+    copyBridgeBtn.addEventListener("click", async () => {
       const targetUrl = window.location.href.startsWith("http")
         ? window.location.href
-        : tgPageLinkText.textContent.trim();
+        : bridgeUrlText.textContent.trim();
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(targetUrl);
@@ -322,12 +327,12 @@
           document.execCommand("copy");
           document.body.removeChild(inp);
         }
-        copyTgLinkBtn.textContent = "Link Copied ✓";
+        copyBridgeBtn.textContent = "Link Copied ✓";
         setTimeout(() => {
-          copyTgLinkBtn.textContent = "Copy Web Link";
+          copyBridgeBtn.textContent = "Copy Web Link";
         }, 2000);
       } catch (e) {
-        copyTgLinkBtn.textContent = "Copy Failed";
+        copyBridgeBtn.textContent = "Copy Failed";
       }
     });
   </script>
