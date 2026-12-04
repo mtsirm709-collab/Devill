@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleax Reel Growth Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      color: #fdf2f8;
+      background-color: #090611;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(236, 72, 153, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(139, 92, 246, 0.22), transparent 45%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(18, 12, 29, 0.92);
+      border: 1px solid rgba(236, 72, 153, 0.38);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      color: #f472b6;
+    }
+    .sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #f9a8d4;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    input, select {
+      background: #0d0817;
+      color: #fff;
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      outline: none;
+    }
+    button {
+      border: none;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(11, 7, 20, 0.9);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .result h3 {
+      margin: 10px 0 4px;
+      font-size: 14px;
+      color: #f9a8d4;
+    }
+    .result h3:first-child {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Reel Hook &amp; Caption Lab</h1>
+    <div class="sub">
+      Apna Reel topic daalo aur pehle 3 seconds ke hooks, short caption aur retention tips lo.
+    </div>
+
+    <label for="topicInput">Reel Topic</label>
+    <input id="topicInput" type="text" placeholder="jaise: one tap headshot trick ya night edit" />
+
+    <label for="vibeSelect">Style</label>
+    <select id="vibeSelect">
+      <option value="Punchy Hook">Punchy Hook (0-3s)</option>
+      <option value="Story Loop">Story Loop</option>
+      <option value="Quick Tip">Quick Tip</option>
+    </select>
+
+    <button id="genBtn" type="button">Generate Reel Kit</button>
+
+    <div id="outBox" class="result">
+      <h3>0–3s Hooks</h3>
+      <div id="hooksList"></div>
+
+      <h3>Short Caption</h3>
+      <div id="captionText"></div>
+
+      <h3>Retention Checklist</h3>
+      <div id="tipsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const topicInput = document.getElementById("topicInput");
+    const vibeSelect = document.getElementById("vibeSelect");
+    const genBtn = document.getElementById("genBtn");
+    const outBox = document.getElementById("outBox");
+    const hooksList = document.getElementById("hooksList");
+    const captionText = document.getElementById("captionText");
+    const tipsList = document.getElementById("tipsList");
+
+    genBtn.addEventListener("click", () => {
+      const topic = topicInput.value.trim() || "ye trick";
+      const vibe = vibeSelect.value;
+
+      hooksList.innerHTML = `
+        • "${topic}—lekin pehle yeh 1 cheez check karo!"<br />
+        • "Sab ${topic} mein yeh galti karte hain. Dekho fix."<br />
+        • "Sirf 10 seconds mein ${topic} ka real result."
+      `;
+
+      captionText.textContent =
+        `${topic} (${vibe}) — End tak dekho aur kaam ka lage toh save kar lo. Aapko next kya dekhna hai?`;
+
+      tipsList.innerHTML = `
+        • Pehle 2–3 seconds mein main result ya bold text dikhao.<br />
+        • Khali pause kaato aur har 2–3 second mein visual badlo.<br />
+        • Clean 9:16 video, readable captions aur fit aane wala audio rakho.
+      `;
+
+      outBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
