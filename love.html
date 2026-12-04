@@ -62,46 +62,24 @@
       line-height: 1.5;
       margin-bottom: 16px;
     }
-    .music-box {
-      background: rgba(12, 8, 18, 0.85);
-      border: 1px solid rgba(244, 114, 182, 0.3);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      text-align: left;
-    }
-    .song-title {
-      font-size: 15px;
-      font-weight: bold;
+    .music-hint {
+      font-size: 12.5px;
       color: #f9a8d4;
-      margin-bottom: 4px;
-    }
-    .song-sub {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-    .song-btn {
-      display: inline-block;
-      width: 100%;
-      text-align: center;
+      background: rgba(244, 114, 182, 0.12);
+      border: 1px solid rgba(244, 114, 182, 0.3);
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(244, 114, 182, 0.18);
-      border: 1px solid rgba(244, 114, 182, 0.45);
-      color: #fff1f5;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: bold;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
     .embed-wrap {
       position: relative;
       width: 100%;
       padding-top: 56.25%;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: #07050a;
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      margin-bottom: 14px;
     }
     .embed-wrap iframe {
       position: absolute;
@@ -161,26 +139,24 @@
     <div class="tag">Special Edition</div>
     <h1>Sirf Tumhare Liye ❤️</h1>
     <div class="quote">
-      "Arz kiya hai... har pal tumhare saath sabse khaas lagta hai. Gaana chalao aur secret note dekho."
+      "Arz kiya hai... har pal tumhare saath sabse khaas lagta hai. Screen par kahin bhi tap karo aur surprise dekho."
     </div>
 
-    <div class="music-box">
-      <div class="song-title">🎵 Arz Kiya Hai — Anuv Jain x Lost Stories</div>
-      <div class="song-sub">Coke Studio Bharat • Tap play on video or open YouTube</div>
-      <a class="song-btn" href="https://www.youtube.com/watch?v=bP8ATWCvqzw" target="_blank" rel="noopener">
-        YouTube Par Gaana Kholein ▶
-      </a>
-      <div class="embed-wrap">
-        <iframe
-          src="https://www.youtube.com/embed/bP8ATWCvqzw"
-          title="Anuv Jain X Lost Stories - Arz Kiya Hai"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
-      </div>
+    <div id="musicStatus" class="music-hint">
+      🎵 Best part ke liye ready: Kahin bhi tap karein ya neeche button dabayein.
     </div>
 
-    <button id="loveBtn" class="main-btn" type="button">Open Secret Note ✨</button>
+    <div class="embed-wrap">
+      <iframe
+        id="ytPlayer"
+        src="https://www.youtube.com/embed/bP8ATWCvqzw?start=65&autoplay=1&mute=1&enablejsapi=1"
+        title="Anuv Jain X Lost Stories - Arz Kiya Hai"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <button id="loveBtn" class="main-btn" type="button">Open Secret Note & Play Song ✨</button>
 
     <div id="noteBox" class="note-box">
       <h3>Meri Jaana 💕</h3>
@@ -196,12 +172,32 @@
   </div>
 
   <script>
+    const ytPlayer = document.getElementById("ytPlayer");
     const loveBtn = document.getElementById("loveBtn");
     const noteBox = document.getElementById("noteBox");
     const heartCount = document.getElementById("heartCount");
+    const musicStatus = document.getElementById("musicStatus");
     let clicks = 0;
+    let unmutedOnce = false;
+
+    function startBestPartWithSound() {
+      if (unmutedOnce) return;
+      unmutedOnce = true;
+      ytPlayer.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "unMute", args: [] }),
+        "*"
+      );
+      ytPlayer.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+        "*"
+      );
+      musicStatus.textContent = "🎶 Arz Kiya Hai — Best part chal raha hai!";
+    }
+
+    document.addEventListener("pointerdown", startBestPartWithSound, { once: true });
 
     loveBtn.addEventListener("click", () => {
+      startBestPartWithSound();
       clicks += 1;
       noteBox.style.display = "block";
       if (clicks === 1) {
