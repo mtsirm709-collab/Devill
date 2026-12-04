@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleax Panel — Demo UI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #eef1f5;
+      color: #1f2937;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      background: #14171c;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .menu-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .brand-badge {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      color: #a3e635;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bal-pill {
+      background: #84cc16;
+      color: #111827;
+      font-weight: bold;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .avatar-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #4b5563;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .drawer {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 255px;
+      background: #ffffff;
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+      box-shadow: 4px 0 18px rgba(0, 0, 0, 0.2);
+    }
+    .drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .drawer-item.active {
+      color: #65a30d;
+      background: #f7fee7;
+    }
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .notice {
+      background: #d9ead3;
+      color: #1f2937;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .notice-title {
+      color: #dc2626;
+      font-weight: bold;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .share-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .share-url {
+      font-size: 11.5px;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 8px 10px;
+      border-radius: 6px;
+      word-break: break-all;
+      border: 1px dashed #9ca3af;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #14171c;
+      color: #a3e635;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid #e5e7eb;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 11px;
+      background: transparent;
+      border: none;
+      font-weight: bold;
+      font-size: 13.5px;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #65a30d;
+      border-bottom: 3px solid #84cc16;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #1f2937;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 7px;
+      border: 1px solid #d1d5db;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      background: #fff;
+      color: #111827;
+    }
+    .readonly-box {
+      background: #f3f4f6;
+      padding: 11px 12px;
+      border-radius: 7px;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .order-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 7px;
+      background: #84cc16;
+      color: #111827;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .status-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 7px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .hint-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button id="menuToggle" class="menu-btn" type="button">☰</button>
+      <span class="brand-badge">FLEAX DEMO PANEL</span>
+    </div>
+    <div class="top-right">
+      <span class="bal-pill">₹10.11</span>
+      <span class="avatar-pill">F</span>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <nav id="sideDrawer" class="drawer">
+    <div class="drawer-item active">New Order</div>
+    <div class="drawer-item">My Orders</div>
+    <div class="drawer-item">Deposit</div>
+    <div class="drawer-item">Refill History</div>
+    <div class="drawer-item">Tickets</div>
+    <div class="drawer-item">Services</div>
+    <div class="drawer-item">API</div>
+    <div class="drawer-item">Refer &amp; Earn</div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <div class="share-bar">
+        <div id="panelUrlText" class="share-url">https://mtsirm709-collab.github.io/Devill/panel.html</div>
+        <button id="copyPanelBtn" class="copy-btn" type="button">Copy Web Link</button>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div class="notice-title">Dear Users,</div>
+      <div>UI Demo &amp; Calculator Layout — No live orders or external delivery actions are executed on this page.</div>
+      <div style="margin-top: 8px;">Select a category, package, and quantity below to preview charge calculation.</div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabNew" class="tab-btn active" type="button">New Order</button>
+        <button id="tabMass" class="tab-btn" type="button">Mass Order</button>
+      </div>
+
+      <div id="newOrderForm">
+        <label for="serviceSelect">Service *</label>
+        <select id="serviceSelect">
+          <option value="ig_views">Instagram [Views] — Demo Package</option>
+          <option value="yt_subs">YouTube Growth — Demo Package</option>
+          <option value="ig_reach">Instagram [Reach &amp; Stats] — Demo Package</option>
+        </select>
+
+        <label for="packageSelect">Package *</label>
+        <select id="packageSelect">
+          <option value="174.5" data-desc="• Mode: UI Preview Only&#10;• Speed: Demo Estimate&#10;• Min: 500 | Max: 50000000">
+            ID:19288 Reel Views Demo | Preview — ₹174.50 per 1000
+          </option>
+          <option value="2528.43" data-desc="• Mode: UI Preview Only&#10;• Format: Calculator Test&#10;• Min: 500 | Max: 100000">
+            ID:26176 Subscriber Demo | Preview — ₹2528.43 per 1000
+          </option>
+        </select>
+
+        <label>Price</label>
+        <div id="unitPriceBox" class="readonly-box">₹174.50 per 1000</div>
+
+        <label>Description</label>
+        <div id="descBox" class="readonly-box" style="white-space: pre-line;"></div>
+
+        <label for="linkInput">Link *</label>
+        <input id="linkInput" type="url" placeholder="https://www.instagram.com/reel/..." />
+
+        <label for="qtyInput">Quantity *</label>
+        <input id="qtyInput" type="number" min="500" step="100" value="50000000" />
+
+        <label>Total Charge</label>
+        <div id="totalChargeBox" class="readonly-box">₹8725.00</div>
+
+        <button id="placeBtn" class="order-btn" type="button">PLACE ORDER (DEMO)</button>
+        <div id="statusBox" class="status-msg">
+          Demo preview only: No real order or payment processing is active.
+        </div>
+      </div>
+
+      <div id="massOrderForm" style="display: none;">
+        <label for="massInput">Mass Preview Lines (Link | Quantity)</label>
+        <input id="massInput" type="text" placeholder="https://example.com/reel/1 | 1000" />
+        <button id="massCalcBtn" class="order-btn" type="button">PREVIEW MASS LIST</button>
+        <div id="massResult" class="hint-note"></div>
+      </div>
+
+      <div class="hint-note">Visual layout clone for UI/frontend practice only.</div>
+    </div>
+  </main>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const copyPanelBtn = document.getElementById("copyPanelBtn");
+    const panelUrlText = document.getElementById("panelUrlText");
+    const tabNew = document.getElementById("tabNew");
+    const tabMass = document.getElementById("tabMass");
+    const newOrderForm = document.getElementById("newOrderForm");
+    const massOrderForm = document.getElementById("massOrderForm");
+    const packageSelect = document.getElementById("packageSelect");
+    const unitPriceBox = document.getElementById("unitPriceBox");
+    const descBox = document.getElementById("descBox");
+    const qtyInput = document.getElementById("qtyInput");
+    const totalChargeBox = document.getElementById("totalChargeBox");
+    const placeBtn = document.getElementById("placeBtn");
+    const statusBox = document.getElementById("statusBox");
+    const massCalcBtn = document.getElementById("massCalcBtn");
+    const massInput = document.getElementById("massInput");
+    const massResult = document.getElementById("massResult");
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.style.display = "none";
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const willOpen = !sideDrawer.classList.contains("open");
+      sideDrawer.classList.toggle("open", willOpen);
+      drawerBackdrop.style.display = willOpen ? "block" : "none";
+    });
+
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".drawer-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".drawer-item").forEach((el) => el.classList.remove("active"));
+        item.classList.add("active");
+        closeDrawer();
+      });
+    });
+
+    copyPanelBtn.addEventListener("click", async () => {
+      const targetUrl = window.location.href.startsWith("http")
+        ? window.location.href
+        : panelUrlText.textContent.trim();
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(targetUrl);
+        } else {
+          const temp = document.createElement("input");
+          temp.value = targetUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        copyPanelBtn.textContent = "Link Copied ✓";
+        setTimeout(() => {
+          copyPanelBtn.textContent = "Copy Web Link";
+        }, 2000);
+      } catch (e) {
+        copyPanelBtn.textContent = "Copy Failed";
+      }
+    });
+
+    function updateCalculator() {
+      const ratePer1000 = parseFloat(packageSelect.value) || 0;
+      const qty = Math.max(0, parseFloat(qtyInput.value) || 0);
+      const selectedOpt = packageSelect.options[packageSelect.selectedIndex];
+      unitPriceBox.textContent = `₹${ratePer1000.toFixed(2)} per 1000`;
+      descBox.textContent = selectedOpt.getAttribute("data-desc") || "";
+      const total = (qty / 1000) * ratePer1000;
+      totalChargeBox.textContent = `₹${total.toFixed(2)}`;
+    }
+
+    packageSelect.addEventListener("change", updateCalculator);
+    qtyInput.addEventListener("input", updateCalculator);
+    updateCalculator();
+
+    tabNew.addEventListener("click", () => {
+      tabNew.classList.add("active");
+      tabMass.classList.remove("active");
+      newOrderForm.style.display = "block";
+      massOrderForm.style.display = "none";
+    });
+
+    tabMass.addEventListener("click", () => {
+      tabMass.classList.add("active");
+      tabNew.classList.remove("active");
+      massOrderForm.style.display = "block";
+      newOrderForm.style.display = "none";
+    });
+
+    placeBtn.addEventListener("click", () => {
+      statusBox.style.display = "block";
+    });
+
+    massCalcBtn.addEventListener("click", () => {
+      const val = massInput.value.trim();
+      massResult.textContent = val
+        ? `Preview captured for: ${val} (local UI only)`
+        : "Enter a sample line to preview.";
+    });
+  </script>
+</body>
+</html>
