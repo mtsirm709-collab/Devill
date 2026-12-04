@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEAX // DARK HEAD NODE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      font-family: "Courier New", Courier, monospace;
+      color: #d1fae5;
+      background-color: #030605;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(34, 197, 94, 0.10), transparent 45%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(16, 185, 129, 0.04) 0px,
+          rgba(16, 185, 129, 0.04) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .terminal {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(6, 12, 10, 0.94);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.14), inset 0 0 20px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(16, 185, 129, 0.10);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      color: #6ee7b7;
+      letter-spacing: 0.6px;
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      opacity: 0.85;
+    }
+    .content {
+      padding: 18px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #34d399;
+      text-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+    }
+    .meta {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .log-box {
+      background: #020403;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #6ee7b7;
+      margin-bottom: 6px;
+    }
+    select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13.5px;
+    }
+    select {
+      background: #050a08;
+      color: #ecfdf5;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      outline: none;
+      margin-bottom: 12px;
+    }
+    button {
+      background: #059669;
+      color: #020604;
+      border: 1px solid #34d399;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    button:hover {
+      background: #10b981;
+    }
+    .output {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #030706;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #d1fae5;
+    }
+    .output-title {
+      color: #34d399;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(16, 185, 129, 0.25);
+      font-size: 11px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="topbar">
+      <div class="dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <span>NODE://FLEAX-HEAD.LOCAL</span>
+    </div>
+
+    <div class="content">
+      <h1>[FLEAX // HEAD PROTOCOL]</h1>
+      <div class="meta">
+        Dark-terminal headshot profile viewer • Drag &amp; aim calibration presets
+      </div>
+
+      <div id="sysLog" class="log-box">
+        &gt; Establishing encrypted UI session... [OK]<br />
+        &gt; Target module: HEADSHOT_DRAG_MATRIX<br />
+        &gt; Awaiting device selection...
+      </div>
+
+      <label for="modelSelect">&gt; SELECT_TARGET_DEVICE:</label>
+      <select id="modelSelect">
+        <option value="">-- choose model --</option>
+        <option value="Samsung M12">Samsung M12</option>
+        <option value="Poco C31">Poco C31</option>
+        <option value="iQOO">iQOO</option>
+        <option value="Samsung A54">Samsung A54</option>
+        <option value="Poco X6">Poco X6</option>
+        <option value="iPhone 14">iPhone 14</option>
+      </select>
+
+      <button id="execBtn" type="button">&gt; RUN_HEAD_CONFIG</button>
+
+      <div id="resultBox" class="output">
+        <div id="resHeader" class="output-title"></div>
+        <div id="resBody"></div>
+      </div>
+
+      <div class="foot">
+        <span>OP: @not_fleaxx</span>
+        <span>STATUS: READY</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const presets = {
+      "Samsung M12": { gen: 194, red: 187, x2: 180, x4: 172, awm: 146, drag: "Smooth upward J-drag (medium speed)" },
+      "Poco C31": { gen: 190, red: 182, x2: 175, x4: 168, awm: 142, drag: "Clean short-range lift + steady crosshair" },
+      "iQOO": { gen: 200, red: 194, x2: 188, x4: 180, awm: 156, drag: "Crisp micro-flick for fast one-tap head" },
+      "Samsung A54": { gen: 196, red: 190, x2: 184, x4: 176, awm: 150, drag: "Balanced mid-to-long range vertical pull" },
+      "Poco X6": { gen: 198, red: 192, x2: 186, x4: 178, awm: 154, drag: "Controlled high-response drag" },
+      "iPhone 14": { gen: 200, red: 196, x2: 192, x4: 185, awm: 162, drag: "Light touch quick-scope head flick" }
+    };
+
+    const modelSelect = document.getElementById("modelSelect");
+    const execBtn = document.getElementById("execBtn");
+    const sysLog = document.getElementById("sysLog");
+    const resultBox = document.getElementById("resultBox");
+    const resHeader = document.getElementById("resHeader");
+    const resBody = document.getElementById("resBody");
+
+    execBtn.addEventListener("click", () => {
+      const m = modelSelect.value;
+      resultBox.style.display = "none";
+
+      if (!m) {
+        sysLog.innerHTML = '&gt; ERR: No device selected.<br />&gt; Please choose a device first.';
+        return;
+      }
+
+      const p = presets[m];
+      sysLog.innerHTML = `&gt; Loading profile [${m}]... [DONE]<br />&gt; Headshot matrix unlocked.`;
+
+      resHeader.textContent = `// HEADSHOT PROFILE :: ${m.toUpperCase()}`;
+      resBody.innerHTML = `
+        General: <strong>${p.gen}</strong><br />
+        Red Dot: <strong>${p.red}</strong><br />
+        2x Scope: <strong>${p.x2}</strong><br />
+        4x Scope: <strong>${p.x4}</strong><br />
+        AWM Scope: <strong>${p.awm}</strong><br />
+        Aim Tip: ${p.drag}
+      `;
+      resultBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
