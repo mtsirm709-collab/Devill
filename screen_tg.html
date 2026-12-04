@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEAX // SCREEN SHARE & TELEGRAM PHOTO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 14px;
+      font-family: Arial, sans-serif;
+      color: #f8fafc;
+      background-color: #060913;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.16), transparent 45%);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: rgba(13, 19, 34, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .sub {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .share-box {
+      background: #070b14;
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .share-url {
+      font-size: 11px;
+      color: #cbd5e1;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .stage {
+      background: #050811;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 14px;
+      min-height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    video {
+      width: 100%;
+      max-height: 250px;
+      display: none;
+      background: #000000;
+    }
+    .placeholder {
+      padding: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-primary, .btn-green, .btn-stop {
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      color: #041019;
+    }
+    .btn-green {
+      background: #10b981;
+      color: #04130d;
+    }
+    .btn-stop {
+      grid-column: 1 / -1;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 8px 0 4px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #070b14;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .snap-preview {
+      display: none;
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      margin-top: 10px;
+      background: #050811;
+    }
+    .status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #070b14;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>SCREEN SHARE → TELEGRAM PHOTO</h1>
+      <div class="sub">
+        Screen share on karke photo capture karein; Bot Token &amp; Chat ID dene par photo Telegram par bhejega.
+      </div>
+      <div class="share-box">
+        <div id="tgPageLinkText" class="share-url">https://mtsirm709-collab.github.io/Devill/screen_tg.html</div>
+        <button id="copyTgLinkBtn" class="copy-btn" type="button">Copy Web Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <video id="screenVideo" autoplay playsinline muted></video>
+        <div id="stageHint" class="placeholder">
+          <strong>Screen Preview Off</strong><br />
+          "Start Screen Share" dabakar screen share on karein.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="startShareBtn" class="btn-primary" type="button">Start Screen Share</button>
+        <button id="snapSendBtn" class="btn-green" type="button">Capture &amp; Send Photo</button>
+        <button id="stopShareBtn" class="btn-stop" type="button">Stop Screen Share</button>
+      </div>
+
+      <label for="botTokenInput">Telegram Bot Token (optional for Telegram send)</label>
+      <input id="botTokenInput" type="password" placeholder="123456789:AA..." />
+
+      <label for="chatIdInput">Telegram Chat ID</label>
+      <input id="chatIdInput" type="text" placeholder="e.g. 123456789" />
+
+      <img id="capturedImg" class="snap-preview" alt="Captured Screen Photo" />
+      <div id="statusBox" class="status-box">
+        Ready. Continuous live screen video ke liye backend/WebRTC server chahiye; yahan se screen photo capture aur Telegram send hota hai.
+      </div>
+    </div>
+  </div>
+
+  <canvas id="snapCanvas" style="display:none;"></canvas>
+
+  <script>
+    const tgPageLinkText = document.getElementById("tgPageLinkText");
+    const copyTgLinkBtn = document.getElementById("copyTgLinkBtn");
+    const screenVideo = document.getElementById("screenVideo");
+    const stageHint = document.getElementById("stageHint");
+    const startShareBtn = document.getElementById("startShareBtn");
+    const snapSendBtn = document.getElementById("snapSendBtn");
+    const stopShareBtn = document.getElementById("stopShareBtn");
+    const botTokenInput = document.getElementById("botTokenInput");
+    const chatIdInput = document.getElementById("chatIdInput");
+    const capturedImg = document.getElementById("capturedImg");
+    const statusBox = document.getElementById("statusBox");
+    const snapCanvas = document.getElementById("snapCanvas");
+    const snapCtx = snapCanvas.getContext("2d");
+
+    let screenStream = null;
+
+    function stopScreen() {
+      if (screenStream) {
+        screenStream.getTracks().forEach((t) => t.stop());
+        screenStream = null;
+      }
+      screenVideo.srcObject = null;
+      screenVideo.style.display = "none";
+      stageHint.style.display = "block";
+    }
+
+    startShareBtn.addEventListener("click", async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          statusBox.textContent = "Is browser/device par screen share (getDisplayMedia) supported nahi hai.";
+          return;
+        }
+        stopScreen();
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: false
+        });
+        screenVideo.srcObject = screenStream;
+        screenVideo.style.display = "block";
+        stageHint.style.display = "none";
+        statusBox.textContent = "Screen share ON hai. Ab 'Capture & Send Photo' dabayein.";
+
+        const track = screenStream.getVideoTracks()[0];
+        if (track) {
+          track.onended = () => {
+            stopScreen();
+            statusBox.textContent = "Screen share stop ho gaya.";
+          };
+        }
+      } catch (err) {
+        statusBox.textContent = `Screen share error: ${err.message || "Permission denied or unsupported."}`;
+      }
+    });
+
+    stopShareBtn.addEventListener("click", () => {
+      stopScreen();
+      statusBox.textContent = "Screen share band kar diya gaya.";
+    });
+
+    snapSendBtn.addEventListener("click", async () => {
+      if (!screenStream || !screenVideo.videoWidth || !screenVideo.videoHeight) {
+        statusBox.textContent = "Pehle 'Start Screen Share' on karein, tab photo capture hoga.";
+        return;
+      }
+
+      snapCanvas.width = screenVideo.videoWidth;
+      snapCanvas.height = screenVideo.videoHeight;
+      snapCtx.drawImage(screenVideo, 0, 0, snapCanvas.width, snapCanvas.height);
+
+      const dataUrl = snapCanvas.toDataURL("image/png");
+      capturedImg.src = dataUrl;
+      capturedImg.style.display = "block";
+
+      const token = botTokenInput.value.trim();
+      const chatId = chatIdInput.value.trim();
+
+      if (!token || !chatId) {
+        statusBox.textContent = "Screen photo capture ho gaya (preview neeche dikh raha hai). Telegram par bhejne ke liye Bot Token aur Chat ID bharein.";
+        return;
+      }
+
+      statusBox.textContent = "Telegram par photo bhej raha hai...";
+      try {
+        const blob = await new Promise((resolve) => snapCanvas.toBlob(resolve, "image/png"));
+        const formData = new FormData();
+        formData.append("chat_id", chatId);
+        formData.append("photo", blob, "screen_capture.png");
+        formData.append("caption", "Captured from web screen share");
+
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`, {
+          method: "POST",
+          body: formData
+        });
+        const result = await res.json();
+        if (result.ok) {
+          statusBox.textContent = `Photo Telegram chat (${chatId}) par send ho gaya!`;
+        } else {
+          statusBox.textContent = `Telegram error: ${result.description || "Send failed"}`;
+        }
+      } catch (err) {
+        statusBox.textContent = `Network/Telegram request error: ${err.message || "Failed"}`;
+      }
+    });
+
+    copyTgLinkBtn.addEventListener("click", async () => {
+      const targetUrl = window.location.href.startsWith("http")
+        ? window.location.href
+        : tgPageLinkText.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(targetUrl);
+        } else {
+          const inp = document.createElement("input");
+          inp.value = targetUrl;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+        }
+        copyTgLinkBtn.textContent = "Link Copied ✓";
+        setTimeout(() => {
+          copyTgLinkBtn.textContent = "Copy Web Link";
+        }, 2000);
+      } catch (e) {
+        copyTgLinkBtn.textContent = "Copy Failed";
+      }
+    });
+  </script>
+</body>
+</html>
