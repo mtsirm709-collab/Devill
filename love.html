@@ -62,7 +62,56 @@
       line-height: 1.5;
       margin-bottom: 16px;
     }
-    button {
+    .music-box {
+      background: rgba(12, 8, 18, 0.85);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .song-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #f9a8d4;
+      margin-bottom: 4px;
+    }
+    .song-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .song-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #fff1f5;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #07050a;
+    }
+    .embed-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .main-btn {
       width: 100%;
       padding: 13px 16px;
       border: none;
@@ -112,10 +161,26 @@
     <div class="tag">Special Edition</div>
     <h1>Sirf Tumhare Liye ❤️</h1>
     <div class="quote">
-      "Har din aur har pal tumhare saath sabse khaas lagta hai. Neeche button dabao aur ek chhota sa surprise dekho."
+      "Arz kiya hai... har pal tumhare saath sabse khaas lagta hai. Gaana chalao aur secret note dekho."
     </div>
 
-    <button id="loveBtn" type="button">Open Secret Note ✨</button>
+    <div class="music-box">
+      <div class="song-title">🎵 Arz Kiya Hai — Anuv Jain x Lost Stories</div>
+      <div class="song-sub">Coke Studio Bharat • Tap play on video or open YouTube</div>
+      <a class="song-btn" href="https://www.youtube.com/watch?v=bP8ATWCvqzw" target="_blank" rel="noopener">
+        YouTube Par Gaana Kholein ▶
+      </a>
+      <div class="embed-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/bP8ATWCvqzw"
+          title="Anuv Jain X Lost Stories - Arz Kiya Hai"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <button id="loveBtn" class="main-btn" type="button">Open Secret Note ✨</button>
 
     <div id="noteBox" class="note-box">
       <h3>Meri Jaana 💕</h3>
