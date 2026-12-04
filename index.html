@@ -1,1 +1,188 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Not Fleax Sensi | Official Free Fire Headshot & DPI Configs by Not Fleax</title><meta name="description" content="Official Not Fleax Sensi website by not fleax. Get best Free Fire one-tap headshot sensitivity settings and DPI configs for Samsung, Poco, iQOO, Redmi, iPhone, and all Android mobiles."/><meta name="keywords" content="Not Fleax Sensi, not fleax, fleax sensi, Free Fire headshot sensitivity, not fleax config"/><meta name="author" content="not fleax"/><style>:root{--bg:#07090f;--card:#101522;--neon:#00f5d4;--accent:#ff2a85;--text:#f3f6ff;--muted:#98a2b3}*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:radial-gradient(circle at top,#131c31 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:20px}.wrap{max-width:720px;margin:0 auto}.hero,.panel{background:var(--card);border:1px solid rgba(0,245,212,.25);border-radius:16px;padding:22px;margin-bottom:16px}.badge{display:inline-block;font-size:12px;font-weight:700;color:var(--neon);border:1px solid var(--neon);padding:4px 10px;border-radius:999px;margin-bottom:10px}h1{font-size:26px;margin-bottom:6px}.sub{color:var(--muted);font-size:14px;margin-bottom:14px}.controls{display:grid;grid-template-columns:1fr auto;gap:10px}select,button{border-radius:10px;padding:12px;font-size:14px;font-weight:700}select{background:#0b0f19;color:var(--text);border:1px solid #263047}button{background:linear-gradient(135deg,var(--neon),#38bdf8);color:#05080f;border:none}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.stat{background:#0b0f19;border:1px solid #1d273b;border-radius:12px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.stat strong{font-size:21px;color:var(--neon)}.ig-btn{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,var(--accent),#7b2cbf);color:#fff;font-weight:700;padding:13px;border-radius:12px}.toast{margin-top:10px;font-size:13px;color:var(--neon);min-height:18px}</style></head><body><div class="wrap"><div class="hero"><div class="badge">NOT FLEAX SENSI • OFFICIAL</div><h1>NOT FLEAX SENSI</h1><p class="sub">Official One-Tap Headshot & DPI Hub by <strong>not fleax</strong></p><div class="controls"><select id="deviceSelect"></select><button id="copyBtn" type="button">Copy Sensi</button></div><div class="toast" id="toast"></div></div><div class="panel"><h2 id="deviceTitle"></h2><div class="grid" id="statsGrid"></div></div><a class="ig-btn" href="https://www.instagram.com/not_fleaxx_11?dmpr=MWpmZnNkemQzMGNiZA==" target="_blank" rel="noopener noreferrer">Follow @not_fleaxx_11 on Instagram</a></div><script>const profiles={samsung_m12:{name:"Samsung M12",general:196,redDot:188,scope2x:176,scope4x:182,sniper:145,dpi:"480 DPI"},samsung_m34:{name:"Samsung M34 5G",general:195,redDot:187,scope2x:178,scope4x:184,sniper:150,dpi:"510 DPI"},samsung_a54:{name:"Samsung A54 5G",general:194,redDot:186,scope2x:177,scope4x:183,sniper:152,dpi:"520 DPI"},samsung_a55:{name:"Samsung A55 5G",general:193,redDot:185,scope2x:176,scope4x:182,sniper:154,dpi:"530 DPI"},samsung_s23:{name:"Samsung S23",general:190,redDot:182,scope2x:174,scope4x:180,sniper:156,dpi:"560 DPI"},samsung_s24:{name:"Samsung S24 Ultra",general:188,redDot:180,scope2x:172,scope4x:178,sniper:158,dpi:"580 DPI"},poco_c31:{name:"Poco C31",general:198,redDot:190,scope2x:178,scope4x:184,sniper:148,dpi:"460 DPI"},poco_x6:{name:"Poco X6 / X6 Pro",general:195,redDot:187,scope2x:179,scope4x:185,sniper:155,dpi:"540 DPI"},iqoo_z:{name:"iQOO Series",general:192,redDot:185,scope2x:174,scope4x:180,sniper:152,dpi:"520 DPI"},redmi_note12:{name:"Redmi Note 12",general:196,redDot:188,scope2x:177,scope4x:183,sniper:149,dpi:"490 DPI"},iphone_14:{name:"iPhone 14",general:186,redDot:178,scope2x:170,scope4x:176,sniper:155,dpi:"Default iOS"},mid_range:{name:"Mid-Range 90Hz",general:194,redDot:186,scope2x:175,scope4x:181,sniper:150,dpi:"500 DPI"},low_end:{name:"Low-End 2GB/3GB RAM",general:200,redDot:192,scope2x:180,scope4x:186,sniper:142,dpi:"440 DPI"},flagship_120hz:{name:"Flagship 120Hz All",general:187,redDot:179,scope2x:171,scope4x:177,sniper:157,dpi:"570 DPI"}};const sel=document.getElementById("deviceSelect"),title=document.getElementById("deviceTitle"),grid=document.getElementById("statsGrid"),toast=document.getElementById("toast"),btn=document.getElementById("copyBtn");sel.innerHTML=Object.entries(profiles).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");function render(){const d=profiles[sel.value];title.textContent=d.name+" — Not Fleax Sensi";grid.innerHTML=[["General",d.general],["Red Dot",d.redDot],["2X Scope",d.scope2x],["4X Scope",d.scope4x],["AWM / Sniper",d.sniper],["Recommended DPI",d.dpi]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join("")}btn.addEventListener("click",async()=>{const d=profiles[sel.value];const txt=`${d.name} (Not Fleax Sensi) -> Gen: ${d.general}, RedDot: ${d.redDot}, 2X: ${d.scope2x}, 4X: ${d.scope4x}, Sniper: ${d.sniper}, DPI: ${d.dpi}`;try{await navigator.clipboard.writeText(txt);toast.textContent="Copied to clipboard!"}catch{toast.textContent=txt}});sel.addEventListener("change",render);render();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleax Sensi</title>
+  <style>
+    body {
+      background: #0b0d12;
+      color: #f4f6fb;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+    .card {
+      max-width: 420px;
+      margin: 20px auto;
+      background: #141822;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid #252c3d;
+    }
+    h2 {
+      margin: 0 0 8px;
+      color: #ff2e63;
+    }
+    .sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+    label {
+      font-size: 14px;
+      display: block;
+      margin-top: 8px;
+    }
+    select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #ff2e63;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .sensi-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      background: #0d1017;
+      border-radius: 8px;
+      border: 1px solid #2e374d;
+    }
+    .sensi-box h3 {
+      margin: 0 0 10px;
+      color: #38bdf8;
+    }
+    ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    .footer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .footer a {
+      color: #ff2e63;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Fleax Sensi</h2>
+    <div class="sub">Pehle device chunein, permission allow karein, phir sensi unlock hogi.</div>
+
+    <label for="device">Device Select Karein:</label>
+    <select id="device">
+      <option value="">-- Choose Device --</option>
+      <option value="Samsung M12">Samsung M12</option>
+      <option value="Poco C31">Poco C31</option>
+      <option value="iQOO">iQOO</option>
+      <option value="Samsung A54">Samsung A54</option>
+      <option value="Poco X6">Poco X6</option>
+      <option value="iPhone 14">iPhone 14</option>
+    </select>
+
+    <button id="unlockBtn" type="button">Permission De Kar Sensi Unlock Karein</button>
+
+    <div id="status" class="status">Status: Device select karein.</div>
+
+    <div id="sensiBox" class="sensi-box">
+      <h3 id="sensiTitle"></h3>
+      <ul id="sensiList"></ul>
+    </div>
+
+    <div class="footer">
+      By <strong>not fleax</strong> • <a href="https://instagram.com/not_fleaxx" target="_blank">@not_fleaxx</a>
+    </div>
+  </div>
+
+  <script>
+    const sensiData = {
+      "Samsung M12": { general: 192, redDot: 185, x2: 178, x4: 170, awm: 145, freeLook: 160 },
+      "Poco C31": { general: 188, redDot: 180, x2: 174, x4: 166, awm: 140, freeLook: 155 },
+      "iQOO": { general: 198, redDot: 192, x2: 186, x4: 178, awm: 155, freeLook: 170 },
+      "Samsung A54": { general: 195, redDot: 189, x2: 182, x4: 175, awm: 150, freeLook: 165 },
+      "Poco X6": { general: 196, redDot: 190, x2: 184, x4: 176, awm: 152, freeLook: 168 },
+      "iPhone 14": { general: 200, redDot: 195, x2: 190, x4: 184, awm: 160, freeLook: 175 }
+    };
+
+    const deviceEl = document.getElementById("device");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const statusEl = document.getElementById("status");
+    const sensiBox = document.getElementById("sensiBox");
+    const sensiTitle = document.getElementById("sensiTitle");
+    const sensiList = document.getElementById("sensiList");
+
+    async function requestPhonePermission() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return { ok: false, reason: "Status: Is browser mein permission API support nahi hai." };
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        stream.getTracks().forEach(track => track.stop());
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, reason: "Status: Permission allow nahi ki gayi. Sensi lock hai." };
+      }
+    }
+
+    unlockBtn.addEventListener("click", async () => {
+      const selected = deviceEl.value;
+      sensiBox.style.display = "none";
+
+      if (!selected) {
+        statusEl.textContent = "Status: Pehle koi device select karein.";
+        return;
+      }
+
+      statusEl.textContent = "Status: Phone permission pop-up ka wait karein...";
+      unlockBtn.disabled = true;
+
+      const perm = await requestPhonePermission();
+      unlockBtn.disabled = false;
+
+      if (!perm.ok) {
+        statusEl.textContent = perm.reason;
+        return;
+      }
+
+      const d = sensiData[selected];
+      statusEl.textContent = "Status: Permission mil gayi! Sensi unlock ho gayi.";
+      sensiTitle.textContent = selected + " Sensitivity";
+      sensiList.innerHTML = `
+        <li>General: ${d.general}</li>
+        <li>Red Dot: ${d.redDot}</li>
+        <li>2x Scope: ${d.x2}</li>
+        <li>4x Scope: ${d.x4}</li>
+        <li>AWM Scope: ${d.awm}</li>
+        <li>Free Look: ${d.freeLook}</li>
+      `;
+      sensiBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
