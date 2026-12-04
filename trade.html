@@ -304,9 +304,10 @@
     .feedback {
       display: none;
       margin-top: 8px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 8px;
       font-size: 12px;
+      line-height: 1.5;
       font-weight: 600;
       background: var(--inner);
       border: 1px solid var(--border);
@@ -382,7 +383,7 @@
       <div id="panelAi">
         <div id="aiChatBox" class="ai-chat-box">
           <div class="ai-msg">
-            <strong>Fleax AI:</strong> Live chart aur risk/trend ke baare mein poochho—jaise <em>"trend kya hai?"</em>, <em>"risk tip"</em>, ya <em>"withdraw rule"</em>.
+            <strong>Fleax AI:</strong> Ask about live price trend, risk sizing, or USD withdrawals.
           </div>
         </div>
         <div class="ai-send-row">
@@ -393,10 +394,10 @@
 
       <div id="panelWithdraw" style="display:none;">
         <label for="wdAmount">Withdraw Amount (USD $)</label>
-        <input id="wdAmount" type="number" min="1" step="1" placeholder="e.g. 100" />
+        <input id="wdAmount" type="number" min="1" step="1" placeholder="e.g. 150" />
 
-        <label for="wdWallet">Destination Wallet / PayPal / Ref</label>
-        <input id="wdWallet" type="text" placeholder="user@wallet.com" />
+        <label for="wdWallet">Destination Wallet / Payout Address</label>
+        <input id="wdWallet" type="text" placeholder="trader@payout.com" />
 
         <button id="wdSubmitBtn" class="action-btn" type="button">Withdraw USD ($)</button>
         <div id="wdFeedback" class="feedback"></div>
@@ -545,7 +546,7 @@
       const usd = parseFloat(orderUsdInput.value);
       tradeFeedback.style.display = "block";
       if (!usd || usd <= 0 || usd > balance) {
-        tradeFeedback.textContent = "Valid USD amount daalein jo balance ke andar ho.";
+        tradeFeedback.textContent = "Order rejected: Enter a valid USD amount within your available balance.";
         return;
       }
       stepTick(1.8);
@@ -553,7 +554,7 @@
       balance = +(balance - usd).toFixed(2);
       units = +(units + boughtUnits).toFixed(4);
       refreshStats(true, "1.15");
-      tradeFeedback.textContent = `Bought ${boughtUnits.toFixed(4)} ${pairSelect.value.split("/")[0]} for ${fmtUsd(usd)}.`;
+      tradeFeedback.textContent = `Market Buy Filled: +${boughtUnits.toFixed(4)} ${pairSelect.value.split("/")[0]} for ${fmtUsd(usd)}.`;
       addLog(`BUY ${fmtUsd(usd)} (${pairSelect.value})`);
     });
 
@@ -561,7 +562,7 @@
       const usd = parseFloat(orderUsdInput.value);
       tradeFeedback.style.display = "block";
       if (!usd || usd <= 0) {
-        tradeFeedback.textContent = "Valid USD amount daalein.";
+        tradeFeedback.textContent = "Order rejected: Enter a valid USD amount.";
         return;
       }
       stepTick(-1.8);
@@ -569,7 +570,7 @@
       units = Math.max(0, +(units - soldUnits).toFixed(4));
       balance = +(balance + usd).toFixed(2);
       refreshStats(false, "-1.10");
-      tradeFeedback.textContent = `Sold / closed ${fmtUsd(usd)} on ${pairSelect.value}.`;
+      tradeFeedback.textContent = `Market Sell Filled: Settled ${fmtUsd(usd)} on ${pairSelect.value}.`;
       addLog(`SELL ${fmtUsd(usd)} (${pairSelect.value})`);
     });
 
@@ -592,12 +593,12 @@
     function replyAi(promptText) {
       const q = promptText.toLowerCase();
       if (q.includes("trend") || q.includes("up") || q.includes("down")) {
-        return `${pairSelect.value} abhi ${fmtUsd(currentPrice)} par tick kar raha hai—sharp move ke baad chhote pullbacks normal hote hain.`;
+        return `${pairSelect.value} is trading around ${fmtUsd(currentPrice)} with live tick swings. Watch momentum before sizing up.`;
       }
       if (q.includes("withdraw")) {
-        return `Withdraw tab mein USD ($) amount aur wallet/ref daal kar withdraw simulate kar sakte hain (current balance: ${fmtUsd(balance)}).`;
+        return `Withdrawal status is simulated in USD ($). Available balance: ${fmtUsd(balance)}.`;
       }
-      return `Tip: Ek hi trade mein poora ${fmtUsd(balance)} balance mat lagayein; chhota position size aur clear stop limit rakhein.`;
+      return `Keep position sizes controlled relative to ${fmtUsd(balance)} and avoid over-leveraging on single ticks.`;
     }
 
     aiSendBtn.addEventListener("click", () => {
@@ -611,17 +612,31 @@
 
     wdSubmitBtn.addEventListener("click", () => {
       const amt = parseFloat(wdAmount.value);
-      const dest = wdWallet.value.trim() || "Demo Wallet";
+      const dest = wdWallet.value.trim() || "trader@payout.com";
       wdFeedback.style.display = "block";
-      if (!amt || amt <= 0 || amt > balance) {
-        wdFeedback.textContent = "Insufficient balance ya invalid USD amount.";
+
+      if (!amt || amt <= 0) {
+        wdFeedback.className = "feedback down";
+        wdFeedback.textContent = "Withdrawal Failed: Please enter a valid USD ($) amount.";
         return;
       }
+      if (amt > balance) {
+        wdFeedback.className = "feedback down";
+        wdFeedback.textContent = `Withdrawal Declined: Requested ${fmtUsd(amt)} exceeds available balance (${fmtUsd(balance)}).`;
+        return;
+      }
+
       balance = +(balance - amt).toFixed(2);
       refreshStats(true, "0.00");
-      const tx = "USD-" + Math.floor(100000 + Math.random() * 900000);
-      wdFeedback.textContent = `Withdrew ${fmtUsd(amt)} to ${dest} • Ref ${tx}`;
-      addLog(`WITHDRAW ${fmtUsd(amt)} -> ${dest}`);
+      const txId = "TXN-USD-" + Math.floor(1000000 + Math.random() * 9000000);
+      wdFeedback.className = "feedback up";
+      wdFeedback.innerHTML =
+        `Withdrawal Confirmed (Simulated)<br />` +
+        `Amount: ${fmtUsd(amt)} USD<br />` +
+        `Destination: ${dest}<br />` +
+        `Reference ID: ${txId}<br />` +
+        `Remaining Balance: ${fmtUsd(balance)} USD`;
+      addLog(`WITHDRAW ${fmtUsd(amt)} -> ${dest} (${txId})`);
       wdAmount.value = "";
     });
 
