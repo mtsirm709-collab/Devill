@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever Bond • 16/07/2011 & 28/03/2012</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      color: #fff1f5;
+      background-color: #120612;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.24), transparent 45%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(27, 10, 27, 0.94);
+      border: 1px solid rgba(251, 113, 133, 0.36);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+    .heart {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 22px;
+      color: #fda4af;
+    }
+    .sub {
+      text-align: center;
+      font-size: 13px;
+      color: #fecdd3;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .share-box {
+      background: rgba(15, 5, 16, 0.85);
+      border: 1px dashed rgba(251, 113, 133, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+    .share-url {
+      font-size: 11px;
+      color: #ffe4e6;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #f43f5e, #ec4899);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .date-box {
+      background: rgba(15, 5, 16, 0.85);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .date-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #fda4af;
+      margin-bottom: 4px;
+    }
+    .date-main {
+      font-size: 15px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .date-sub {
+      font-size: 11.5px;
+      color: #fecdd3;
+    }
+    .stats-box {
+      background: rgba(15, 5, 16, 0.85);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .note-box {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #fff1f5;
+    }
+    .note-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe4e6;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="heart">♥</div>
+    <h1>16/07/2011 × 28/03/2012</h1>
+    <div class="sub">Two dates, one special story — crafted for memories and moments together.</div>
+
+    <div class="share-box">
+      <div id="loveLinkText" class="share-url">https://mtsirm709-collab.github.io/Devill/love2.html</div>
+      <button id="copyLoveBtn" class="copy-btn" type="button">Copy Web Link</button>
+    </div>
+
+    <div class="dates-grid">
+      <div class="date-box">
+        <div class="date-tag">Your Birth Date</div>
+        <div class="date-main">16 / 07 / 2011</div>
+        <div id="age1" class="date-sub">Calculating...</div>
+      </div>
+      <div class="date-box">
+        <div class="date-tag">Her Birth Date</div>
+        <div class="date-main">28 / 03 / 2012</div>
+        <div id="age2" class="date-sub">Calculating...</div>
+      </div>
+    </div>
+
+    <div class="stats-box">
+      <div><strong>Date Gap:</strong> <span id="gapDays"></span> days apart</div>
+      <div><strong>Next Birthday (16/07):</strong> <span id="bday1"></span></div>
+      <div><strong>Next Birthday (28/03):</strong> <span id="bday2"></span></div>
+    </div>
+
+    <div class="note-box">
+      <div id="quoteText">"Har din ek nayi yaad banta hai jab baatein dil se hoti hain."</div>
+      <button id="nextQuoteBtn" class="note-btn" type="button">Next Love Note</button>
+    </div>
+  </div>
+
+  <script>
+    const d1 = new Date(2011, 6, 16); // 16/07/2011
+    const d2 = new Date(2012, 2, 28); // 28/03/2012
+
+    const age1El = document.getElementById("age1");
+    const age2El = document.getElementById("age2");
+    const gapDaysEl = document.getElementById("gapDays");
+    const bday1El = document.getElementById("bday1");
+    const bday2El = document.getElementById("bday2");
+    const quoteText = document.getElementById("quoteText");
+    const nextQuoteBtn = document.getElementById("nextQuoteBtn");
+    const copyLoveBtn = document.getElementById("copyLoveBtn");
+    const loveLinkText = document.getElementById("loveLinkText");
+
+    function calcAgeText(birthDate) {
+      const now = new Date();
+      let years = now.getFullYear() - birthDate.getFullYear();
+      const m = now.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < birthDate.getDate())) {
+        years--;
+      }
+      const daysLived = Math.floor((now - birthDate) / 86400000);
+      return `${years} yrs • ${daysLived.toLocaleString()} days`;
+    }
+
+    function daysUntilNextBday(monthIndex, dayNum) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(today.getFullYear(), monthIndex, dayNum);
+      if (next < today) {
+        next = new Date(today.getFullYear() + 1, monthIndex, dayNum);
+      }
+      const diff = Math.round((next - today) / 86400000);
+      return diff === 0 ? "Today! 🎉" : `in ${diff} days`;
+    }
+
+    age1El.textContent = calcAgeText(d1);
+    age2El.textContent = calcAgeText(d2);
+    gapDaysEl.textContent = Math.round(Math.abs(d2 - d1) / 86400000).toLocaleString();
+    bday1El.textContent = daysUntilNextBday(6, 16);
+    bday2El.textContent = daysUntilNextBday(2, 28);
+
+    const quotes = [
+      '"Har din ek nayi yaad banta hai jab baatein dil se hoti hain."',
+      '"16 July se 28 March tak—har moment ek pyari kahani hai."',
+      '"Sath hasi, chhoti baatein aur hamesha wahi warmth—always special."',
+      '"Kuch rishte waqt ke saath aur bhi zyada pyare lagte hain."'
+    ];
+    let qIdx = 0;
+
+    nextQuoteBtn.addEventListener("click", () => {
+      qIdx = (qIdx + 1) % quotes.length;
+      quoteText.textContent = quotes[qIdx];
+    });
+
+    copyLoveBtn.addEventListener("click", async () => {
+      const target = window.location.href.startsWith("http")
+        ? window.location.href
+        : loveLinkText.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(target);
+        } else {
+          const inp = document.createElement("input");
+          inp.value = target;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+        }
+        copyLoveBtn.textContent = "Link Copied ✓";
+        setTimeout(() => {
+          copyLoveBtn.textContent = "Copy Web Link";
+        }, 2000);
+      } catch (e) {
+        copyLoveBtn.textContent = "Copy Failed";
+      }
+    });
+  </script>
+</body>
+</html>
