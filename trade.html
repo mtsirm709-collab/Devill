@@ -48,6 +48,78 @@
       justify-content: center;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
+    /* Floating Top Notification Banner */
+    .toast-notif {
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      z-index: 9999;
+      background: #0b1324;
+      color: #f8fafc;
+      border: 1px solid #10b981;
+      border-left: 5px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .toast-notif.show {
+      top: 14px;
+    }
+    .toast-notif.error {
+      border-color: #ef4444;
+      border-left-color: #ef4444;
+    }
+    .toast-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .toast-notif.error .toast-icon {
+      background: rgba(239, 68, 68, 0.18);
+      color: #ef4444;
+    }
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #10b981;
+      margin-bottom: 3px;
+    }
+    .toast-notif.error .toast-head {
+      color: #ef4444;
+    }
+    .toast-time {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: normal;
+    }
+    .toast-msg {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
     .container {
       width: 100%;
       max-width: 480px;
@@ -315,6 +387,17 @@
   </style>
 </head>
 <body>
+  <div id="topToast" class="toast-notif">
+    <div id="toastIcon" class="toast-icon">$</div>
+    <div class="toast-body">
+      <div class="toast-head">
+        <span id="toastTitle">FLEAX PAYOUT ALERT</span>
+        <span class="toast-time">Just now</span>
+      </div>
+      <div id="toastMessage" class="toast-msg"></div>
+    </div>
+  </div>
+
   <div class="container">
     <div class="card">
       <div class="top-bar">
@@ -412,6 +495,10 @@
   </div>
 
   <script>
+    const topToast = document.getElementById("topToast");
+    const toastIcon = document.getElementById("toastIcon");
+    const toastTitle = document.getElementById("toastTitle");
+    const toastMessage = document.getElementById("toastMessage");
     const btnDark = document.getElementById("btnDark");
     const btnLight = document.getElementById("btnLight");
     const themeCaption = document.getElementById("themeCaption");
@@ -447,9 +534,39 @@
     let units = 0.0;
     let currentPrice = 248.4;
     let series = [241.0, 243.5, 242.1, 245.8, 244.4, 247.2, 246.0, 249.1, 247.7, 248.4];
+    let toastTimer = null;
 
     function fmtUsd(n) {
       return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showTopNotification(title, bodyText, isError = false) {
+      toastTitle.textContent = title;
+      toastMessage.textContent = bodyText;
+      toastIcon.textContent = isError ? "!" : "$";
+      topToast.classList.toggle("error", isError);
+      topToast.classList.add("show");
+
+      if (navigator.vibrate) {
+        navigator.vibrate(isError ? [100, 60, 100] : [140]);
+      }
+
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          new Notification(title, { body: bodyText });
+        } else if (Notification.permission !== "denied") {
+          Notification.requestPermission().then((perm) => {
+            if (perm === "granted") {
+              new Notification(title, { body: bodyText });
+            }
+          });
+        }
+      }
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        topToast.classList.remove("show");
+      }, 5000);
     }
 
     function refreshStats(isUp = true, pct = "0.00") {
@@ -618,11 +735,13 @@
       if (!amt || amt <= 0) {
         wdFeedback.className = "feedback down";
         wdFeedback.textContent = "Withdrawal Failed: Please enter a valid USD ($) amount.";
+        showTopNotification("WITHDRAWAL FAILED", "Please enter a valid USD ($) amount.", true);
         return;
       }
       if (amt > balance) {
         wdFeedback.className = "feedback down";
         wdFeedback.textContent = `Withdrawal Declined: Requested ${fmtUsd(amt)} exceeds available balance (${fmtUsd(balance)}).`;
+        showTopNotification("WITHDRAWAL DECLINED", `Requested ${fmtUsd(amt)} exceeds available balance (${fmtUsd(balance)}).`, true);
         return;
       }
 
@@ -631,11 +750,18 @@
       const txId = "TXN-USD-" + Math.floor(1000000 + Math.random() * 9000000);
       wdFeedback.className = "feedback up";
       wdFeedback.innerHTML =
-        `Withdrawal Confirmed (Simulated)<br />` +
+        `Withdrawal Confirmed<br />` +
         `Amount: ${fmtUsd(amt)} USD<br />` +
         `Destination: ${dest}<br />` +
         `Reference ID: ${txId}<br />` +
         `Remaining Balance: ${fmtUsd(balance)} USD`;
+
+      showTopNotification(
+        "USD WITHDRAWAL PROCESSED",
+        `${fmtUsd(amt)} USD sent to ${dest} • Ref: ${txId} • New Balance: ${fmtUsd(balance)}`,
+        false
+      );
+
       addLog(`WITHDRAW ${fmtUsd(amt)} -> ${dest} (${txId})`);
       wdAmount.value = "";
     });
