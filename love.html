@@ -75,41 +75,21 @@
       line-height: 1.55;
       margin-bottom: 16px;
     }
-    .music-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 133, 179, 0.4);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-    .music-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffb3c6;
-      margin-bottom: 10px;
-    }
-    .yt-wrap {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-      border-radius: 12px;
+    .hidden-player-box {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
       overflow: hidden;
-      background: #090206;
-      margin-bottom: 10px;
+      left: -9999px;
+      top: -9999px;
     }
-    .yt-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .yt-link {
-      display: inline-block;
+    .music-status {
       font-size: 12px;
-      color: #ff9ebb;
-      text-decoration: none;
-      font-weight: 600;
+      color: #ffb3c6;
+      margin-bottom: 14px;
+      opacity: 0.9;
     }
     .love-note {
       background: rgba(255, 255, 255, 0.05);
@@ -168,27 +148,17 @@
 <body>
   <div class="hearts-bg" id="heartsBg"></div>
 
+  <div class="hidden-player-box" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+
   <div class="card">
     <div class="tag">ARZ KIYA HAI ❤️</div>
     <h1>Dil Ki Har Baat Tumse</h1>
     <p class="subtitle">
       Kuch lafz khamoshi mein chhupe rehte hain, aur kuch geet dil ko chhoo jaate hain.
     </p>
-
-    <div class="music-box">
-      <div class="music-title">🎵 Arz Kiya Hai — Anuv Jain (Best Part Loop)</div>
-      <div class="yt-wrap">
-        <iframe
-          src="https://www.youtube.com/embed/c522vqf4640?rel=0"
-          title="Arz Kiya Hai Best Part"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-      <a class="yt-link" href="http://www.youtube.com/watch?v=c522vqf4640" target="_blank" rel="noopener">
-        YouTube par open karein ↗
-      </a>
-    </div>
+    <div id="musicStatus" class="music-status">🎵 Screen par kahin bhi tap karein — gaana shuru ho jayega</div>
 
     <div class="love-note">
       "Chahe kitni bhi doori ho ya kitne bhi pal guzar jayein, dil hamesha tumhara hi rahega. You are my favorite notification and my happiest place." 💖
@@ -209,6 +179,69 @@
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
     const replyMsg = document.getElementById("replyMsg");
+    const musicStatus = document.getElementById("musicStatus");
+
+    let player = null;
+    let playerReady = false;
+    let songStarted = false;
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player("ytPlayer", {
+        height: "1",
+        width: "1",
+        videoId: "c522vqf4640",
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: "c522vqf4640",
+          controls: 0,
+          rel: 0
+        },
+        events: {
+          onReady: function (event) {
+            playerReady = true;
+            try {
+              event.target.unMute();
+              event.target.setVolume(100);
+              event.target.playVideo();
+            } catch (e) {}
+          },
+          onStateChange: function (event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              songStarted = true;
+              musicStatus.textContent = "🎶 Playing: Arz Kiya Hai — Anuv Jain";
+            }
+          }
+        }
+      });
+    };
+
+    function triggerSongPlay() {
+      if (!playerReady || !player || typeof player.playVideo !== "function") {
+        return;
+      }
+      try {
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+        songStarted = true;
+        musicStatus.textContent = "🎶 Playing: Arz Kiya Hai — Anuv Jain";
+      } catch (e) {}
+    }
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evtName) => {
+      document.addEventListener(
+        evtName,
+        () => {
+          triggerSongPlay();
+        },
+        { passive: true }
+      );
+    });
 
     const symbols = ["❤️", "💖", "💕", "💗", "🌹"];
     for (let i = 0; i < 22; i++) {
@@ -223,6 +256,7 @@
     }
 
     yesBtn.addEventListener("click", () => {
+      triggerSongPlay();
       replyMsg.textContent = "I Love You So Much! Forever & Always ❤️✨";
       for (let i = 0; i < 18; i++) {
         const burst = document.createElement("span");
