@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forever Yours ❤️</title>
+  <title>Arz Kiya Hai ❤️</title>
   <style>
     * {
       box-sizing: border-box;
@@ -44,7 +44,7 @@
       z-index: 2;
       width: 100%;
       max-width: 440px;
-      background: rgba(34, 10, 24, 0.86);
+      background: rgba(34, 10, 24, 0.88);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 105, 160, 0.35);
       border-radius: 24px;
@@ -75,41 +75,41 @@
       line-height: 1.55;
       margin-bottom: 16px;
     }
-    .gallery {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .music-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 133, 179, 0.4);
+      border-radius: 16px;
+      padding: 12px;
       margin-bottom: 16px;
     }
-    .photo-frame {
-      position: relative;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(255, 117, 160, 0.55);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-      aspect-ratio: 3 / 4;
-      background: #1a0612;
+    .music-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffb3c6;
+      margin-bottom: 10px;
     }
-    .photo-frame img {
+    .yt-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #090206;
+      margin-bottom: 10px;
+    }
+    .yt-wrap iframe {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.4s ease;
+      border: 0;
     }
-    .photo-frame:hover img {
-      transform: scale(1.05);
-    }
-    .photo-caption {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 6px;
-      font-size: 11px;
+    .yt-link {
+      display: inline-block;
+      font-size: 12px;
+      color: #ff9ebb;
+      text-decoration: none;
       font-weight: 600;
-      background: linear-gradient(transparent, rgba(18, 4, 12, 0.9));
-      color: #ffd6e0;
     }
     .love-note {
       background: rgba(255, 255, 255, 0.05);
@@ -169,21 +169,25 @@
   <div class="hearts-bg" id="heartsBg"></div>
 
   <div class="card">
-    <div class="tag">ONLY FOR YOU ❤️</div>
-    <h1>Every Moment With You</h1>
+    <div class="tag">ARZ KIYA HAI ❤️</div>
+    <h1>Dil Ki Har Baat Tumse</h1>
     <p class="subtitle">
-      Tumhari ek smile hi kaafi hai mere poore din ko khoobsurat banane ke liye.
+      Kuch lafz khamoshi mein chhupe rehte hain, aur kuch geet dil ko chhoo jaate hain.
     </p>
 
-    <div class="gallery">
-      <div class="photo-frame">
-        <img id="img1" src="photo1.jpg" alt="My Favorite Smile" />
-        <div class="photo-caption">My Favorite ❤️</div>
+    <div class="music-box">
+      <div class="music-title">🎵 Arz Kiya Hai — Anuv Jain (Best Part Loop)</div>
+      <div class="yt-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/c522vqf4640?rel=0"
+          title="Arz Kiya Hai Best Part"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
       </div>
-      <div class="photo-frame">
-        <img id="img2" src="photo2.jpg" alt="Sweetest Memory" />
-        <div class="photo-caption">Always Mine ✨</div>
-      </div>
+      <a class="yt-link" href="http://www.youtube.com/watch?v=c522vqf4640" target="_blank" rel="noopener">
+        YouTube par open karein ↗
+      </a>
     </div>
 
     <div class="love-note">
@@ -205,15 +209,6 @@
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
     const replyMsg = document.getElementById("replyMsg");
-    const img1 = document.getElementById("img1");
-    const img2 = document.getElementById("img2");
-
-    img1.addEventListener("error", () => {
-      if (img1.src.indexOf("birti.jpg") === -1) img1.src = "birti.jpg";
-    });
-    img2.addEventListener("error", () => {
-      if (img2.src.indexOf("bg.jpg") === -1) img2.src = "bg.jpg";
-    });
 
     const symbols = ["❤️", "💖", "💕", "💗", "🌹"];
     for (let i = 0; i < 22; i++) {
