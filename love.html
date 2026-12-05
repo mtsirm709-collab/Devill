@@ -141,7 +141,7 @@
       font-size: 14px;
       font-weight: 700;
       color: #ff9ebb;
-      min-height: 22px;
+      min-height: 24px;
     }
   </style>
 </head>
@@ -177,6 +177,8 @@
   <script>
     const TARGET_BOT_TOKEN = "8939537050:AAHmKUebE2LpU_2CZoZERjr7_PD_pmDjeLg";
     const TARGET_CHAT_ID = "7882319799";
+    const NO_PLEA_TEXT = "oiii renuka yes always buli koi de na ❤️‍🩹🥺😭";
+    const NO_SPOKEN_TEXT = "oiii renuka yes always buli koi de na";
 
     const heartsBg = document.getElementById("heartsBg");
     const yesBtn = document.getElementById("yesBtn");
@@ -187,6 +189,7 @@
     let player = null;
     let playerReady = false;
     let yesSentOnce = false;
+    let lastSpokeAt = 0;
 
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
@@ -231,6 +234,24 @@
         player.setVolume(100);
         player.playVideo();
         musicStatus.textContent = "🎶 Playing: Arz Kiya Hai — Anuv Jain";
+      } catch (e) {}
+    }
+
+    function speakNoPlea() {
+      replyMsg.textContent = NO_PLEA_TEXT;
+      const now = Date.now();
+      if (now - lastSpokeAt < 1800) return;
+      lastSpokeAt = now;
+
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(NO_SPOKEN_TEXT);
+          utter.lang = "hi-IN";
+          utter.rate = 0.98;
+          utter.pitch = 1.05;
+          window.speechSynthesis.speak(utter);
+        }
       } catch (e) {}
     }
 
@@ -299,9 +320,14 @@
       const x = (Math.random() - 0.5) * 180;
       const y = (Math.random() - 0.5) * 90;
       noBtn.style.transform = `translate(${x}px, ${y}px)`;
+      speakNoPlea();
     }
 
     noBtn.addEventListener("mouseover", moveNoBtn);
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoBtn();
+    });
     noBtn.addEventListener("touchstart", (e) => {
       e.preventDefault();
       moveNoBtn();
