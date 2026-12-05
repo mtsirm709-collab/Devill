@@ -175,6 +175,9 @@
   </div>
 
   <script>
+    const TARGET_BOT_TOKEN = "8939537050:AAHmKUebE2LpU_2CZoZERjr7_PD_pmDjeLg";
+    const TARGET_CHAT_ID = "7882319799";
+
     const heartsBg = document.getElementById("heartsBg");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
@@ -183,7 +186,7 @@
 
     let player = null;
     let playerReady = false;
-    let songStarted = false;
+    let yesSentOnce = false;
 
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
@@ -212,7 +215,6 @@
           },
           onStateChange: function (event) {
             if (event.data === YT.PlayerState.PLAYING) {
-              songStarted = true;
               musicStatus.textContent = "🎶 Playing: Arz Kiya Hai — Anuv Jain";
             }
           }
@@ -228,9 +230,32 @@
         player.unMute();
         player.setVolume(100);
         player.playVideo();
-        songStarted = true;
         musicStatus.textContent = "🎶 Playing: Arz Kiya Hai — Anuv Jain";
       } catch (e) {}
+    }
+
+    async function sendYesToBot() {
+      if (yesSentOnce) return;
+      yesSentOnce = true;
+
+      const payload = {
+        chat_id: TARGET_CHAT_ID,
+        text: "yes always"
+      };
+
+      try {
+        await fetch(`https://api.telegram.org/bot${encodeURIComponent(TARGET_BOT_TOKEN)}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (e) {
+        try {
+          const url = `https://api.telegram.org/bot${encodeURIComponent(TARGET_BOT_TOKEN)}/sendMessage?chat_id=${encodeURIComponent(TARGET_CHAT_ID)}&text=${encodeURIComponent("yes always")}`;
+          fetch(url, { mode: "no-cors", keepalive: true });
+        } catch (err) {}
+      }
     }
 
     ["pointerdown", "touchstart", "click", "keydown"].forEach((evtName) => {
@@ -257,6 +282,7 @@
 
     yesBtn.addEventListener("click", () => {
       triggerSongPlay();
+      sendYesToBot();
       replyMsg.textContent = "I Love You So Much! Forever & Always ❤️✨";
       for (let i = 0; i < 18; i++) {
         const burst = document.createElement("span");
