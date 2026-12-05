@@ -177,11 +177,11 @@
 
     <div class="gallery">
       <div class="photo-frame">
-        <img src="photo1.jpg" alt="My Favorite Smile" />
+        <img id="img1" src="photo1.jpg" alt="My Favorite Smile" />
         <div class="photo-caption">My Favorite ❤️</div>
       </div>
       <div class="photo-frame">
-        <img src="photo2.jpg" alt="Sweetest Memory" />
+        <img id="img2" src="photo2.jpg" alt="Sweetest Memory" />
         <div class="photo-caption">Always Mine ✨</div>
       </div>
     </div>
@@ -205,6 +205,15 @@
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
     const replyMsg = document.getElementById("replyMsg");
+    const img1 = document.getElementById("img1");
+    const img2 = document.getElementById("img2");
+
+    img1.addEventListener("error", () => {
+      if (img1.src.indexOf("birti.jpg") === -1) img1.src = "birti.jpg";
+    });
+    img2.addEventListener("error", () => {
+      if (img2.src.indexOf("bg.jpg") === -1) img2.src = "bg.jpg";
+    });
 
     const symbols = ["❤️", "💖", "💕", "💗", "🌹"];
     for (let i = 0; i < 22; i++) {
