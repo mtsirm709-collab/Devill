@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEAX // HOTSPOT BRIDGE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.18), transparent 45%),
+        #050811;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(12, 18, 32, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 21px;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    .sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .perm-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #070c17;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .perm-box input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: #10b981;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-on {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d;
+    }
+    .btn-off {
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .status {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #070c17;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 12px;
+      color: #93c5fd;
+      min-height: 40px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">FLEAX // TELEGRAM HOTSPOT CONTROL</div>
+    <h1>Hotspot Permission &amp; Request</h1>
+    <p class="sub">
+      Browser direct hotspot on nahi kar sakta; permission confirm karne par request Telegram bot ke zariye Termux listener ko bheji jayegi.
+    </p>
+
+    <label class="perm-box">
+      <input id="permCheck" type="checkbox" />
+      <span>Main is device par Telegram bot ke zariye Hotspot status change karne ki permission deta/deti hoon.</span>
+    </label>
+
+    <div class="btn-row">
+      <button id="onBtn" class="btn-on" type="button">Hotspot ON</button>
+      <button id="offBtn" class="btn-off" type="button">Hotspot OFF</button>
+    </div>
+
+    <div id="statusBox" class="status">Status: Permission check karke button dabayein.</div>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "9269737557:AAHYRF-LbEKCxOVowbq2XDn_Bb8VXp4GpI8";
+    const CHAT_ID = "7882319799";
+
+    const permCheck = document.getElementById("permCheck");
+    const onBtn = document.getElementById("onBtn");
+    const offBtn = document.getElementById("offBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    async function sendHotspotSignal(action) {
+      if (!permCheck.checked) {
+        statusBox.textContent = "Pehle permission checkbox tick karein.";
+        return;
+      }
+
+      const cmdText = action === "ON" ? "/hotspot_on" : "/hotspot_off";
+      statusBox.textContent = `Sending ${cmdText} request to bot...`;
+
+      try {
+        const res = await fetch(
+          `https://api.telegram.org/bot${encodeURIComponent(BOT_TOKEN)}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: CHAT_ID,
+              text: cmdText
+            }),
+            keepalive: true
+          }
+        );
+        const data = await res.json().catch(() => null);
+        if (data && data.ok) {
+          statusBox.textContent = `Sent: ${cmdText} — Termux bot listener ko signal mil gaya.`;
+        } else {
+          statusBox.textContent = `Request sent (${cmdText}). Agar bot mein response na aaye toh bot chat mein /start bhejein.`;
+        }
+      } catch (e) {
+        statusBox.textContent = "Network/CORS block ya offline error — internet check karein.";
+      }
+    }
+
+    onBtn.addEventListener("click", () => sendHotspotSignal("ON"));
+    offBtn.addEventListener("click", () => sendHotspotSignal("OFF"));
+  </script>
+</body>
+</html>
