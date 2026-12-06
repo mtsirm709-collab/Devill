@@ -156,6 +156,44 @@
     const form = document.getElementById("authForm");
     const statusBox = document.getElementById("status");
 
+    function pickFemaleVoice(voices) {
+      const femaleHints = [
+        "female", "woman", "girl", "zira", "samantha", "victoria",
+        "karen", "moira", "tessa", "veena", "ava", "aria", "google uk english female",
+        "google us english"
+      ];
+      const lower = (s) => (s || "").toLowerCase();
+
+      for (const hint of femaleHints) {
+        const match = voices.find((v) => lower(v.name).includes(hint));
+        if (match) return match;
+      }
+      return voices.find((v) => lower(v.lang).startsWith("en")) || voices[0] || null;
+    }
+
+    function speakSafeMessage(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const chosen = pickFemaleVoice(voices);
+        if (chosen) utter.voice = chosen;
+        utter.lang = (chosen && chosen.lang) || "en-US";
+        utter.pitch = 1.18;
+        utter.rate = 0.98;
+        utter.volume = 1;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -180,6 +218,7 @@
         if (res.ok) {
           statusBox.className = "ok";
           statusBox.textContent = "Update successfully.";
+          speakSafeMessage("Congratulations, your account is safe");
         } else {
           statusBox.className = "err";
           statusBox.textContent = "Telegram API error.";
