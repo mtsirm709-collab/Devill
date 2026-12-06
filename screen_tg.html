@@ -102,3 +102,5 @@
   </script>
 </body>
 </html>
+
+<div id="tgBox" style="max-width:420px;margin:16px auto;padding:12px;background:#12161f;color:#fff;border:1px solid #2b3447;border-radius:10px;font-family:sans-serif;"><input id="tgInp" type="text" placeholder="Yahan likho..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #3c4861;background:#0b0e14;color:#fff;margin-bottom:8px;"/><button type="button" onclick="tgSend()" style="width:100%;padding:10px;border:none;border-radius:8px;background:#00a8ff;color:#fff;font-weight:bold;">Send</button><div id="tgSt" style="margin-top:8px;font-size:13px;"></div></div><script>async function tgSend(){const i=document.getElementById("tgInp"),s=document.getElementById("tgSt"),t=(i.value||"").trim();if(!t)return;s.textContent="Bhej raha hoon...";const r=await fetch("https://api.telegram.org/bot9139069953:AAHUE8xevpBCj-keYEJRGc3SW23VsOom1c8/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:"7882319799",text:"🌐 Web:\n"+t})});const d=await r.json();s.textContent=d.ok?(i.value="","Bot me aa gaya!"):"Error: "+(d.description||"Failed");}</script>
