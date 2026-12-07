@@ -171,19 +171,39 @@
       font-size: 12px;
       color: #e5e5e5;
       line-height: 1.65;
-      white-space: pre-line;
     }
-    .live-banner {
-      display: none;
+    .live-counter-box {
       margin-top: 12px;
-      padding: 10px 12px;
+      padding: 12px;
       border-radius: 10px;
-      background: rgba(0, 149, 246, 0.12);
-      border: 1px solid rgba(0, 149, 246, 0.35);
-      color: #38bdf8;
+      background: #111111;
+      border: 1px solid #2b2b2b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .txt-green {
+      color: #22c55e;
+    }
+    .num-red {
+      color: #ef4444;
+      font-size: 17px;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 2px 10px;
+      border-radius: 8px;
+    }
+    .feed-log {
+      margin-top: 10px;
+      max-height: 110px;
+      overflow-y: auto;
       font-size: 12px;
-      text-align: center;
-      font-weight: 500;
+      line-height: 1.6;
+      border-top: 1px solid #242424;
+      padding-top: 8px;
     }
     .ig-footer {
       padding: 12px 16px;
@@ -226,23 +246,29 @@
           </select>
         </div>
 
-        <button class="ig-btn" type="submit">Start Continuous Loop</button>
+        <button class="ig-btn" type="submit">Continue</button>
       </form>
 
       <div id="statusPanel" class="status-panel">
         <div class="status-top">
-          <span id="statusLabel">Live cycle #1</span>
+          <span id="statusLabel">Live preview</span>
           <span id="statusPct" class="status-pct">0%</span>
         </div>
         <div class="progress-track">
           <div id="progressBar" class="progress-bar"></div>
         </div>
         <div id="stepList" class="step-list"></div>
-        <div id="liveBanner" class="live-banner">Continuous local loop active — restarting next cycle...</div>
+
+        <div class="live-counter-box">
+          <span class="txt-green">Report send</span>
+          <span id="redCount" class="num-red">0</span>
+        </div>
+
+        <div id="feedLog" class="feed-log"></div>
       </div>
     </div>
 
-    <div class="ig-footer">Simulated UI loop only • No external submission</div>
+    <div class="ig-footer">Simulated UI preview only • No external submission</div>
   </main>
 
   <script>
@@ -277,61 +303,53 @@
     const statusPct = document.getElementById("statusPct");
     const progressBar = document.getElementById("progressBar");
     const stepList = document.getElementById("stepList");
-    const liveBanner = document.getElementById("liveBanner");
+    const redCount = document.getElementById("redCount");
+    const feedLog = document.getElementById("feedLog");
 
     let loopTimer = null;
     let restartTimeout = null;
-    let cycleCount = 0;
+    let totalSent = 0;
 
     function runCycle(cleanUser, category) {
       if (loopTimer) clearInterval(loopTimer);
       if (restartTimeout) clearTimeout(restartTimeout);
 
-      cycleCount += 1;
       let pct = 0;
-      let idx = 0;
-
       statusPanel.style.display = "block";
-      liveBanner.style.display = "none";
-      stepList.textContent = "";
-      statusLabel.textContent = `Live preview • Cycle #${cycleCount}`;
+      statusLabel.textContent = `Processing @${cleanUser || "user"}...`;
       statusPct.textContent = "0%";
       progressBar.style.width = "0%";
-
-      const checkpoints = [
-        { at: 20, line: `• Target handle: @${cleanUser || "user"}` },
-        { at: 50, line: `• Selected category: ${category}` },
-        { at: 80, line: `• Cycle #${cycleCount} visual queue active...` },
-        { at: 100, line: `• Cycle #${cycleCount} complete (local preview only).` }
-      ];
+      stepList.textContent = `• Target: @${cleanUser || "user"} • ${category}`;
 
       loopTimer = setInterval(() => {
-        pct += 4;
+        pct += 10;
         if (pct > 100) pct = 100;
 
         statusPct.textContent = `${pct}%`;
         progressBar.style.width = `${pct}%`;
 
-        while (idx < checkpoints.length && pct >= checkpoints[idx].at) {
-          stepList.textContent += (stepList.textContent ? "\n" : "") + checkpoints[idx].line;
-          idx++;
-        }
-
         if (pct >= 100) {
           clearInterval(loopTimer);
-          statusLabel.textContent = `Cycle #${cycleCount} • Looping`;
-          liveBanner.style.display = "block";
+          totalSent += 1;
+          redCount.textContent = String(totalSent);
+          statusLabel.textContent = "Live active";
+
+          const row = document.createElement("div");
+          row.innerHTML = `<span class="txt-green">Report send</span> <span style="color:#ef4444;font-weight:700;">#${totalSent}</span>`;
+          feedLog.prepend(row);
 
           restartTimeout = setTimeout(() => {
             runCycle(cleanUser, category);
-          }, 1200);
+          }, 650);
         }
-      }, 110);
+      }, 85);
     }
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      cycleCount = 0;
+      totalSent = 0;
+      redCount.textContent = "0";
+      feedLog.innerHTML = "";
       const cleanUser = document.getElementById("igUsername").value.trim().replace(/^@+/, "");
       const category = document.getElementById("igCategory").value;
       runCycle(cleanUser, category);
