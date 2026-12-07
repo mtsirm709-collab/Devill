@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleax • Simulation Screen</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(236, 72, 153, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14), transparent 45%),
+        #070a10;
+      color: #f1f5f9;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(15, 20, 32, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.12);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 21px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    p.sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #263146;
+      background: #0b0f19;
+      color: #f8fafc;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #f472b6;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-box {
+      display: none;
+      margin-top: 18px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .percent {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .log {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      min-height: 60px;
+      white-space: pre-line;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="tag">Demo / Prank Visual Only</span>
+    <h1>Account Check Simulator</h1>
+    <p class="sub">Enter any username to preview a fake progress screen.</p>
+
+    <form id="simForm">
+      <label for="targetUser">Username</label>
+      <input id="targetUser" type="text" placeholder="@username" required />
+
+      <label for="reason">Display Reason</label>
+      <select id="reason">
+        <option value="Spam Check">Spam Check</option>
+        <option value="Profile Review">Profile Review</option>
+        <option value="Activity Scan">Activity Scan</option>
+      </select>
+
+      <button type="submit">Start Preview</button>
+    </form>
+
+    <div id="simBox" class="sim-box">
+      <div id="percent" class="percent">0%</div>
+      <div class="bar-wrap">
+        <div id="barFill" class="bar-fill"></div>
+      </div>
+      <div id="log" class="log"></div>
+    </div>
+
+    <div class="note">Visual simulation only — no external request is sent.</div>
+  </main>
+
+  <script>
+    const form = document.getElementById("simForm");
+    const simBox = document.getElementById("simBox");
+    const percentEl = document.getElementById("percent");
+    const barFill = document.getElementById("barFill");
+    const logEl = document.getElementById("log");
+
+    let timer = null;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (timer) clearInterval(timer);
+
+      const rawUser = document.getElementById("targetUser").value.trim().replace(/^@+/, "");
+      const reason = document.getElementById("reason").value;
+
+      simBox.style.display = "block";
+      logEl.textContent = "";
+      let progress = 0;
+
+      const steps = [
+        { at: 15, text: `> Target: @${rawUser || "user"}` },
+        { at: 40, text: `> Mode: ${reason} (simulated)` },
+        { at: 75, text: `> Rendering visual queue...` },
+        { at: 100, text: `> Preview complete (no action taken).` }
+      ];
+
+      let shownStep = 0;
+
+      timer = setInterval(() => {
+        progress += 5;
+        if (progress > 100) progress = 100;
+
+        percentEl.textContent = `${progress}%`;
+        barFill.style.width = `${progress}%`;
+
+        while (shownStep < steps.length && progress >= steps[shownStep].at) {
+          logEl.textContent += (logEl.textContent ? "\n" : "") + steps[shownStep].text;
+          shownStep++;
+        }
+
+        if (progress >= 100) {
+          clearInterval(timer);
+        }
+      }, 140);
+    });
+  </script>
+</body>
+</html>
