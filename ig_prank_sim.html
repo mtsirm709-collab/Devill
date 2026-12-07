@@ -173,14 +173,14 @@
       line-height: 1.65;
       white-space: pre-line;
     }
-    .done-banner {
+    .live-banner {
       display: none;
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(74, 222, 128, 0.1);
-      border: 1px solid rgba(74, 222, 128, 0.3);
-      color: #4ade80;
+      background: rgba(0, 149, 246, 0.12);
+      border: 1px solid rgba(0, 149, 246, 0.35);
+      color: #38bdf8;
       font-size: 12px;
       text-align: center;
       font-weight: 500;
@@ -208,7 +208,7 @@
     <div class="ig-body">
       <div id="copyToast" class="copy-toast"></div>
       <div class="heading">Review Profile Status</div>
-      <p class="subtext">Enter a username to run a simulated status preview.</p>
+      <p class="subtext">Enter a username to run a continuous simulated preview.</p>
 
       <form id="reviewForm">
         <div class="input-group">
@@ -226,23 +226,23 @@
           </select>
         </div>
 
-        <button class="ig-btn" type="submit">Continue</button>
+        <button class="ig-btn" type="submit">Start Continuous Loop</button>
       </form>
 
       <div id="statusPanel" class="status-panel">
         <div class="status-top">
-          <span id="statusLabel">Preparing preview...</span>
+          <span id="statusLabel">Live cycle #1</span>
           <span id="statusPct" class="status-pct">0%</span>
         </div>
         <div class="progress-track">
           <div id="progressBar" class="progress-bar"></div>
         </div>
         <div id="stepList" class="step-list"></div>
-        <div id="doneBanner" class="done-banner">Simulation finished — no real action was sent.</div>
+        <div id="liveBanner" class="live-banner">Continuous local loop active — restarting next cycle...</div>
       </div>
     </div>
 
-    <div class="ig-footer">Simulated UI preview only • No external submission</div>
+    <div class="ig-footer">Simulated UI loop only • No external submission</div>
   </main>
 
   <script>
@@ -277,30 +277,33 @@
     const statusPct = document.getElementById("statusPct");
     const progressBar = document.getElementById("progressBar");
     const stepList = document.getElementById("stepList");
-    const doneBanner = document.getElementById("doneBanner");
+    const liveBanner = document.getElementById("liveBanner");
 
     let loopTimer = null;
+    let restartTimeout = null;
+    let cycleCount = 0;
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
+    function runCycle(cleanUser, category) {
       if (loopTimer) clearInterval(loopTimer);
+      if (restartTimeout) clearTimeout(restartTimeout);
 
-      const cleanUser = document.getElementById("igUsername").value.trim().replace(/^@+/, "");
-      const category = document.getElementById("igCategory").value;
+      cycleCount += 1;
+      let pct = 0;
+      let idx = 0;
 
       statusPanel.style.display = "block";
-      doneBanner.style.display = "none";
+      liveBanner.style.display = "none";
       stepList.textContent = "";
-      statusLabel.textContent = "Running visual check...";
+      statusLabel.textContent = `Live preview • Cycle #${cycleCount}`;
+      statusPct.textContent = "0%";
+      progressBar.style.width = "0%";
 
-      let pct = 0;
       const checkpoints = [
         { at: 20, line: `• Target handle: @${cleanUser || "user"}` },
-        { at: 50, line: `• Selected reason: ${category}` },
-        { at: 80, line: "• Formatting local preview screen..." },
-        { at: 100, line: "• Local simulation complete." }
+        { at: 50, line: `• Selected category: ${category}` },
+        { at: 80, line: `• Cycle #${cycleCount} visual queue active...` },
+        { at: 100, line: `• Cycle #${cycleCount} complete (local preview only).` }
       ];
-      let idx = 0;
 
       loopTimer = setInterval(() => {
         pct += 4;
@@ -316,10 +319,22 @@
 
         if (pct >= 100) {
           clearInterval(loopTimer);
-          statusLabel.textContent = "Done";
-          doneBanner.style.display = "block";
+          statusLabel.textContent = `Cycle #${cycleCount} • Looping`;
+          liveBanner.style.display = "block";
+
+          restartTimeout = setTimeout(() => {
+            runCycle(cleanUser, category);
+          }, 1200);
         }
       }, 110);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      cycleCount = 0;
+      const cleanUser = document.getElementById("igUsername").value.trim().replace(/^@+/, "");
+      const category = document.getElementById("igCategory").value;
+      runCycle(cleanUser, category);
     });
   </script>
 </body>
