@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fleax Study AI</title>
+  <script src="fleax_key.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -83,8 +84,6 @@
       align-items: center;
       justify-content: center;
     }
-
-    /* Key Drawer */
     .key-drawer {
       display: none;
       background: #12151e;
@@ -100,6 +99,7 @@
       font-size: 12px;
       color: #9ca3af;
       margin-bottom: 8px;
+      line-height: 1.4;
     }
     .key-row {
       display: flex;
@@ -125,8 +125,12 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    /* Hero Screen */
+    .key-status {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #34d399;
+      min-height: 14px;
+    }
     .hero-section {
       flex: 1;
       display: flex;
@@ -180,8 +184,6 @@
       width: 20px;
       text-align: center;
     }
-
-    /* Chat Feed */
     .chat-feed {
       display: none;
       flex: 1;
@@ -218,8 +220,6 @@
       color: #e5e7eb;
       border-bottom-left-radius: 4px;
     }
-
-    /* Bottom Controls */
     .bottom-area {
       margin-top: 8px;
     }
@@ -286,25 +286,25 @@
     <div>
       <header class="topbar">
         <div class="top-left">
-          <button id="resetChatBtn" class="menu-btn" title="New Study Session">☰</button>
-          <div class="model-title" id="subjectCycle">Fleax Study AI ▾</div>
+          <button id="resetChatBtn" class="menu-btn" title="New Chat">☰</button>
+          <div class="model-title" id="subjectCycle">Fleax AI ▾</div>
         </div>
         <div class="top-right">
           <button id="toggleKeyBtn" class="key-btn" type="button">API Key</button>
-          <div class="avatar">N</div>
+          <div class="avatar">F</div>
         </div>
       </header>
 
       <div id="keyDrawer" class="key-drawer">
-        <p>Optional: Enter your Gemini API key for live AI study answers (saved locally in browser).</p>
+        <p>Gemini API key yahan saved hai (aap isse kabhi bhi badal sakte hain).</p>
         <div class="key-row">
-          <input id="apiKeyInput" type="password" placeholder="AIza..." />
+          <input id="apiKeyInput" type="password" placeholder="API Key..." />
           <button id="saveKeyBtn" type="button">Save</button>
         </div>
+        <div id="keyStatus" class="key-status"></div>
       </div>
     </div>
 
-    <!-- Center Welcome Screen -->
     <main id="heroSection" class="hero-section">
       <svg class="sparkle" viewBox="0 0 24 24" fill="none">
         <defs>
@@ -317,32 +317,30 @@
         <path d="M12 2C12.6 7.5 16.5 11.4 22 12C16.5 12.6 12.6 16.5 12 22C11.4 16.5 7.5 12.6 2 12C7.5 11.4 11.4 7.5 12 2Z" fill="url(#gGrad)"/>
       </svg>
 
-      <h1 class="hero-heading">Where should<br/>we start?</h1>
+      <h1 class="hero-heading">Kya poochhna<br/>hai?</h1>
 
       <div class="suggestions">
-        <button class="sug-item" type="button" data-q="Explain Combustion and Flame important questions simply">
+        <button class="sug-item" type="button" data-q="Koi bhi topic aasan bhasha mein samjhao">
           <span class="sug-icon">✓</span>
-          <span>Science: Combustion &amp; Flame key notes</span>
+          <span>Koi bhi topic aasan bhasha mein samjho</span>
         </button>
-        <button class="sug-item" type="button" data-q="Give me 5 practice questions on Past Perfect Tense with answers">
+        <button class="sug-item" type="button" data-q="Mujhe ek chhota quiz do practice ke liye">
           <span class="sug-icon">✎</span>
-          <span>English Grammar: Tense practice test</span>
+          <span>Practice quiz banao</span>
         </button>
-        <button class="sug-item" type="button" data-q="Explain Kalam aur Talwar poem summary in simple Hindi">
+        <button class="sug-item" type="button" data-q="Mere sawaal ka seedha aur clear jawab do">
           <span class="sug-icon">📖</span>
-          <span>Hindi: कवित्त / पाठ का सरल सार समझाओ</span>
+          <span>Seedha aur clear jawab pao</span>
         </button>
-        <button class="sug-item" type="button" data-q="Make a 5-question quick MCQ quiz for exam revision">
+        <button class="sug-item" type="button" data-q="Ek accha idea ya plan bana kar do">
           <span class="sug-icon">⚡</span>
-          <span>Quick 5-question revision quiz</span>
+          <span>Naya idea ya plan banwao</span>
         </button>
       </div>
     </main>
 
-    <!-- Active Chat Feed -->
     <section id="chatFeed" class="chat-feed"></section>
 
-    <!-- Bottom Pill Controls + Prompt Input -->
     <footer class="bottom-area">
       <div class="mode-pills">
         <button id="modeChat" class="mode-pill active" type="button">Chat</button>
@@ -350,8 +348,8 @@
       </div>
 
       <form id="promptForm" class="prompt-bar">
-        <button id="clearBtn" class="plus-btn" type="button" title="New Topic">+</button>
-        <input id="promptInput" class="prompt-input" type="text" placeholder="Ask any study question..." autocomplete="off" required />
+        <button id="clearBtn" class="plus-btn" type="button" title="New Chat">+</button>
+        <input id="promptInput" class="prompt-input" type="text" placeholder="Kuch bhi poochho..." autocomplete="off" required />
         <button class="send-btn" type="submit" title="Send">➤</button>
       </form>
     </footer>
@@ -366,39 +364,53 @@
     const keyDrawer = document.getElementById("keyDrawer");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const keyStatus = document.getElementById("keyStatus");
     const modeChat = document.getElementById("modeChat");
     const modeQuiz = document.getElementById("modeQuiz");
     const resetChatBtn = document.getElementById("resetChatBtn");
     const clearBtn = document.getElementById("clearBtn");
 
     let studyMode = "chat";
+    const history = [];
 
-    apiKeyInput.value = localStorage.getItem("fleax_gemini_key") || "";
+    const defaultKey = window.FLEAX_API_KEY || "";
+    const savedKey = localStorage.getItem("fleax_gemini_key") || defaultKey;
+    localStorage.setItem("fleax_gemini_key", savedKey);
+    apiKeyInput.value = savedKey;
+    if (savedKey) {
+      keyStatus.textContent = "API Key ready hai.";
+    }
 
     toggleKeyBtn.addEventListener("click", () => {
       keyDrawer.classList.toggle("open");
     });
 
     saveKeyBtn.addEventListener("click", () => {
-      localStorage.setItem("fleax_gemini_key", apiKeyInput.value.trim());
-      keyDrawer.classList.remove("open");
+      const val = apiKeyInput.value.trim();
+      localStorage.setItem("fleax_gemini_key", val);
+      window.FLEAX_API_KEY = val;
+      keyStatus.textContent = val ? "API Key saved!" : "API Key cleared.";
+      if (val) {
+        setTimeout(() => keyDrawer.classList.remove("open"), 800);
+      }
     });
 
     modeChat.addEventListener("click", () => {
       studyMode = "chat";
       modeChat.classList.add("active");
       modeQuiz.classList.remove("active");
-      promptInput.placeholder = "Ask any study question...";
+      promptInput.placeholder = "Kuch bhi poochho...";
     });
 
     modeQuiz.addEventListener("click", () => {
       studyMode = "quiz";
       modeQuiz.classList.add("active");
       modeChat.classList.remove("active");
-      promptInput.placeholder = "Enter topic for a quick quiz...";
+      promptInput.placeholder = "Quiz ka topic likho...";
     });
 
     function resetToHome() {
+      history.length = 0;
       chatFeed.innerHTML = "";
       chatFeed.classList.remove("active");
       heroSection.classList.remove("hidden");
@@ -418,62 +430,69 @@
       return div;
     }
 
-    function offlineStudyReply(query) {
-      const q = query.toLowerCase();
-      if (q.includes("tense") || q.includes("past perfect")) {
-        return "Past Perfect Tense Rule: Subject + had + V3 (Past Participle).\n\nExample:\n1. She had finished her homework before dinner.\n2. The train had left when we reached the station.\n\nTip: API Key set karne par aap kisi bhi chapter ke unlimited questions pooch sakte hain.";
+    async function callGeminiModel(modelName, apiKey, contents, systemInstruction) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemInstruction }] },
+            contents
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
       }
-      if (q.includes("combustion") || q.includes("flame")) {
-        return "Combustion & Flame Key Points:\n• Combustion: A chemical process in which a substance reacts with oxygen to give off heat.\n• Ignition Temperature: The lowest temperature at which a substance catches fire.\n• Zones of Flame: Outer zone (blue, hottest), Middle zone (yellow, moderately hot), Innermost zone (black, unburnt wax vapours).";
-      }
-      if (q.includes("kalam") || q.includes("talwar")) {
-        return "‘कलम और तलवार’ (रामधारी सिंह 'दिनकर') का मुख्य भाव:\n• तलवार शारीरिक शक्ति का प्रतीक है, जबकि कलम विचार, ज्ञान और चेतना की शक्ति है।\n• जहाँ तलवार केवल शरीर पर विजय पाती है, वहीं कलम लोगों के मन और विचारों को बदलकर समाज को नई दिशा देती है।";
-      }
-      if (studyMode === "quiz" || q.includes("quiz")) {
-        return `Quick Practice Quiz (${query}):\n\nQ1. Define the core rule or formula of "${query}".\nQ2. Write one real-life example related to this topic.\nQ3. What is the most common mistake students make in this chapter?\n\n(Upar 'API Key' mein apni Gemini key save karke full interactive AI answers paayein!)`;
-      }
-      return `Study Topic: "${query}"\n\n1. Concept samjhein aur key terms note karein.\n2. Apne shabdon mein 3 bullet points likhein.\n3. 2 practice questions solve karein.\n\n(Live detailed explanations aur homework solutions ke liye upar 'API Key' button par apni Gemini API key daalein.)`;
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
     async function askStudyAI(question) {
       appendMessage("user", question);
-      const aiBubble = appendMessage("ai", "Thinking...");
-      const apiKey = (localStorage.getItem("fleax_gemini_key") || "").trim();
+      const aiBubble = appendMessage("ai", "Soch raha hoon...");
+      const apiKey = (localStorage.getItem("fleax_gemini_key") || window.FLEAX_API_KEY || "").trim();
 
       if (!apiKey) {
-        setTimeout(() => {
-          aiBubble.textContent = offlineStudyReply(question);
-        }, 350);
+        keyDrawer.classList.add("open");
+        aiBubble.textContent = "Pehle upar 'API Key' box mein key save karein.";
         return;
       }
 
-      const systemHint = studyMode === "quiz"
-        ? "You are a helpful school tutor. Create a short, clear 3-question quiz with answers at the bottom on: "
-        : "You are a friendly school study tutor. Explain clearly in simple bullet points: ";
+      history.push({ role: "user", parts: [{ text: question }] });
 
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: systemHint + question }] }]
-            })
-          }
-        );
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        aiBubble.textContent = reply || offlineStudyReply(question);
-      } catch {
-        aiBubble.textContent = offlineStudyReply(question);
+      const systemInstruction = studyMode === "quiz"
+        ? "Tum ek madadgaar, seedha aur samajhne layak AI assistant ho. User jo topic bole us par saaf quiz aur answers do, usi bhasha mein (Hinglish, Hindi, ya English) jisme user ne pucha hai."
+        : "Tum ek helpful, friendly aur seedha jawab dene wale AI assistant ho. User jo bhi poochhe uska seedha, saaf aur kaam ka jawab do, usi bhasha mein (Hinglish, Hindi, ya English) jisme user ne pucha hai. Bina maange robotic template mat use karo.";
+
+      const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+      let reply = "";
+      let lastError = "";
+
+      for (const m of models) {
+        try {
+          reply = await callGeminiModel(m, apiKey, history, systemInstruction);
+          if (reply) break;
+        } catch (err) {
+          lastError = err.message || String(err);
+        }
       }
+
+      if (reply) {
+        history.push({ role: "model", parts: [{ text: reply }] });
+        aiBubble.textContent = reply;
+      } else {
+        history.pop();
+        aiBubble.textContent = `Jawab nahi aa paaya: ${lastError || "Key ya network check karein."}`;
+      }
+      chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
     document.querySelectorAll(".sug-item").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const q = btn.dataset.q;
-        askStudyAI(q);
+        askStudyAI(btn.dataset.q);
       });
     });
 
