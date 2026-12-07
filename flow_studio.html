@@ -1,190 +1,508 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flow AI — Video Studio</title>
-<style>
-  :root {
-    --bg: #0b0d10;
-    --panel: #14171d;
-    --border: #262b36;
-    --accent: #4f8cff;
-    --accent-glow: rgba(79, 140, 255, 0.35);
-    --text: #f1f5f9;
-    --muted: #8b95a5;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-  header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 20px; border-bottom: 1px solid var(--border); background: #0e1116;
-  }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: 0.3px; }
-  .logo span {
-    background: linear-gradient(135deg, #4f8cff, #a855f7);
-    padding: 4px 9px; border-radius: 8px; font-size: 13px; font-weight: 700;
-  }
-  .badge { font-size: 12px; color: var(--muted); background: var(--panel); padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border); }
-  main { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; padding: 16px; gap: 16px; }
-  .viewport {
-    flex: 1; min-height: 300px; background: var(--panel); border: 1px solid var(--border);
-    border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; overflow: hidden; padding: 20px; text-align: center;
-  }
-  .placeholder-icon {
-    width: 56px; height: 56px; border-radius: 50%; background: rgba(79,140,255,0.12);
-    color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;
-  }
-  .viewport p { color: var(--muted); font-size: 14px; max-width: 340px; }
-  .loader-box { display: none; flex-direction: column; align-items: center; gap: 12px; width: 80%; max-width: 320px; }
-  .spinner {
-    width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent);
-    border-radius: 50%; animation: spin 0.9s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .progress-bar { width: 100%; height: 6px; background: #1e232d; border-radius: 10px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f8cff, #a855f7); transition: width 0.2s; }
-  .output-card { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; gap: 12px; }
-  .video-mock {
-    width: 100%; max-width: 560px; aspect-ratio: 16/9; border-radius: 12px;
-    background: linear-gradient(-45deg, #1d2671, #c33764, #0f2027, #2c5364);
-    background-size: 400% 400%; animation: gradientFlow 6s ease infinite;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-  @keyframes gradientFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-  .video-mock .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 11px; }
-  .video-mock h3 { font-size: 16px; text-shadow: 0 2px 8px rgba(0,0,0,0.7); max-width: 90%; }
-  .dock {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
-    padding: 14px; display: flex; flex-direction: column; gap: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  }
-  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  select, .upload-btn {
-    background: #1b2029; color: var(--text); border: 1px solid var(--border);
-    padding: 7px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; outline: none;
-  }
-  .upload-btn:hover, select:hover { border-color: var(--accent); }
-  textarea {
-    width: 100%; background: transparent; border: none; color: var(--text);
-    font-size: 15px; resize: none; outline: none; min-height: 54px; line-height: 1.4;
-  }
-  textarea::placeholder { color: #64748b; }
-  .dock-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; }
-  .file-name { font-size: 12px; color: var(--accent); }
-  .gen-btn {
-    background: linear-gradient(135deg, #4f8cff, #7c3aed); color: white; border: none;
-    padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer;
-    box-shadow: 0 4px 15px var(--accent-glow); transition: transform 0.15s;
-  }
-  .gen-btn:active { transform: scale(0.97); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleax Flow</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: #000000;
+      color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #080808;
+      border-bottom: 1px solid #18181b;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #e5e7eb;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .icon-btn:hover {
+      background: #18181b;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #64748b;
+      color: #09090b;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Screen 1: Landing / Intro */
+    .landing-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+    }
+    .hero-card {
+      flex: 1;
+      min-height: 540px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(214, 178, 174, 0.35) 0%, rgba(168, 134, 134, 0.55) 55%, rgba(68, 48, 52, 0.85) 100%),
+        radial-gradient(circle at 70% 25%, #e2c2be, #9b7678 65%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+    }
+    .close-banner {
+      align-self: flex-end;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .hero-copy {
+      margin-top: auto;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: 34px;
+      line-height: 1.05;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.6px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
+    }
+    .new-proj-box {
+      margin: 18px auto 14px;
+      width: 195px;
+      height: 126px;
+      border-radius: 22px;
+      background: rgba(188, 166, 166, 0.58);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 290px;
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+    .try-btn {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #09090b;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Screen 2: Studio Workspace */
+    .studio-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+    }
+    .studio-view.active {
+      display: flex;
+    }
+    .landing-view.hidden {
+      display: none;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #17171a;
+      border: 1px solid #26262b;
+      border-radius: 999px;
+      padding: 10px 16px;
+    }
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #f9fafb;
+      font-size: 14px;
+      outline: none;
+    }
+    .filter-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #17171a;
+      border: 1px solid #26262b;
+      color: #e5e7eb;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .center-drop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 10px;
+      border-radius: 18px;
+      transition: background 0.15s;
+    }
+    .center-drop.dragover {
+      background: rgba(249, 115, 22, 0.08);
+      outline: 1px dashed #f97316;
+    }
+    .pixel-flower {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 16px;
+      image-rendering: pixelated;
+    }
+    .drop-title {
+      font-size: 19px;
+      font-weight: 500;
+      color: #f3f4f6;
+      margin-bottom: 8px;
+    }
+    .drop-meta {
+      font-size: 12px;
+      color: #9ca3af;
+      min-height: 18px;
+    }
+    .composer-card {
+      background: #17171a;
+      border: 1px solid #26262b;
+      border-radius: 24px;
+      padding: 14px 14px 12px;
+    }
+    .prompt-area {
+      width: 100%;
+      min-height: 58px;
+      max-height: 130px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      resize: none;
+      outline: none;
+      line-height: 1.4;
+    }
+    .prompt-area::placeholder {
+      color: #9ca3af;
+    }
+    .composer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .plus-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plus-circle:hover {
+      background: #242429;
+    }
+    .spec-chip {
+      background: #222227;
+      border: 1px solid #32323a;
+      color: #e5e7eb;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .orange-gear {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: #ea580c;
+      color: #111827;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .disclaimer {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="logo"><span>FLOW</span> AI Video Studio</div>
-  <div class="badge">Veo Engine • Ready</div>
-</header>
-<main>
-  <div class="viewport" id="viewport">
-    <div id="emptyState">
-      <div class="placeholder-icon">✦</div>
-      <h3>Create cinematic scenes</h3>
-      <p style="margin-top:6px;">Describe your shot below or upload a reference clip to generate AI video.</p>
-    </div>
-    <div class="loader-box" id="loaderBox">
-      <div class="spinner"></div>
-      <div id="statusText" style="font-size:13px; color:#cbd5e1;">Initializing Veo pipeline...</div>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-    </div>
-    <div class="output-card" id="outputCard">
-      <div class="video-mock" id="videoBox">
-        <span class="tag" id="metaTag">16:9 • 720p • 8s</span>
-        <h3 id="renderedPrompt"></h3>
+  <div class="shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="top-left">
+        <button id="homeBtn" class="icon-btn" title="Home">⌂</button>
+        <span id="projectTitle">Fleax Flow</span>
+        <button id="newProjTopBtn" class="icon-btn" title="New Project" style="display:none;">+</button>
       </div>
-      <button class="upload-btn" onclick="resetStudio()">+ New Shot</button>
-    </div>
+      <div class="top-right">
+        <button id="copyUrlBtn" class="icon-btn" title="Copy Link">🔗</button>
+        <div class="avatar">F</div>
+      </div>
+    </header>
+
+    <!-- Screen 1: Intro + New Project -->
+    <section id="landingView" class="landing-view">
+      <div class="hero-card" id="heroCard">
+        <button id="closeHeroBtn" class="close-banner" aria-label="Close">×</button>
+        <div class="hero-copy">
+          <h1 class="hero-title">Introducing<br/>Fleax Studio<br/>1.2</h1>
+          <button id="centerNewProj" class="new-proj-box" type="button">
+            <span>+</span>
+            <span>New project</span>
+          </button>
+          <p class="hero-sub">Better scenes, cleaner motion and studio preview mode</p>
+          <button id="tryNowBtn" class="try-btn" type="button">Try it now!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Workspace -->
+    <section id="studioView" class="studio-view">
+      <div>
+        <div class="search-row">
+          <div class="search-box">
+            <span style="color:#9ca3af;">🔍</span>
+            <input id="searchInput" type="text" placeholder="Search scenes or prompts..." />
+          </div>
+          <button id="filterBtn" class="filter-btn" type="button" title="Cycle Mode">☰</button>
+        </div>
+      </div>
+
+      <div id="dropZone" class="center-drop">
+        <!-- Pixel-art flower SVG matching reference -->
+        <svg class="pixel-flower" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="1" width="4" height="2" fill="#f3f4f6"/>
+          <rect x="4" y="2" width="2" height="2" fill="#f3f4f6"/>
+          <rect x="10" y="2" width="2" height="2" fill="#f3f4f6"/>
+          <rect x="3" y="4" width="2" height="3" fill="#f3f4f6"/>
+          <rect x="11" y="4" width="2" height="3" fill="#f3f4f6"/>
+          <rect x="6" y="4" width="4" height="3" fill="#f3f4f6"/>
+          <rect x="4" y="7" width="8" height="2" fill="#f3f4f6"/>
+          <rect x="7" y="9" width="2" height="5" fill="#f3f4f6"/>
+          <rect x="5" y="10" width="2" height="2" fill="#f3f4f6"/>
+          <rect x="9" y="11" width="2" height="2" fill="#f3f4f6"/>
+          <rect x="6" y="14" width="4" height="1" fill="#f3f4f6"/>
+        </svg>
+        <div id="dropTitle" class="drop-title">Start creating or drop media</div>
+        <div id="dropMeta" class="drop-meta"></div>
+        <input id="mediaInput" type="file" accept="image/*,video/*" hidden />
+      </div>
+
+      <div>
+        <div class="composer-card">
+          <textarea id="promptBox" class="prompt-area" placeholder="What do you want to create?"></textarea>
+          <div class="composer-bottom">
+            <button id="addMediaBtn" class="plus-circle" type="button" title="Add Media">+</button>
+            <button id="specChip" class="spec-chip" type="button" title="Tap to change preset">Video · 720p · 10s · x2</button>
+            <button id="runBtn" class="orange-gear" type="button" title="Generate">⚙</button>
+          </div>
+        </div>
+        <div class="disclaimer">Fleax Flow preview workspace — double-check your prompts.</div>
+      </div>
+    </section>
   </div>
-  <div class="dock">
-    <div class="controls-row">
-      <select id="mode">
-        <option value="Text to Video">Text to Video</option>
-        <option value="Frames to Video">Frames to Video</option>
-        <option value="Ingredients">Ingredients to Video</option>
-      </select>
-      <select id="ratio">
-        <option value="16:9">16:9 Landscape</option>
-        <option value="9:16">9:16 Reels/Shorts</option>
-        <option value="1:1">1:1 Square</option>
-      </select>
-      <select id="res">
-        <option value="360p">360p</option>
-        <option value="720p" selected>720p HD</option>
-        <option value="1080p">1080p Full HD</option>
-      </select>
-      <select id="dur">
-        <option value="5s">5s</option>
-        <option value="8s" selected>8s</option>
-      </select>
-      <label class="upload-btn">
-        + Reference Media
-        <input type="file" id="mediaInput" accept="video/*,image/*" hidden onchange="handleFile(this)">
-      </label>
-    </div>
-    <textarea id="promptInput" placeholder="Describe camera movement, lighting, and subject (e.g., Cyberpunk neon street in rain, slow drone shot, 4k)..."></textarea>
-    <div class="dock-footer">
-      <span class="file-name" id="fileName">No media attached</span>
-      <button class="gen-btn" onclick="generateVideo()">Generate ✦</button>
-    </div>
-  </div>
-</main>
-<script>
-  function handleFile(input) {
-    const label = document.getElementById('fileName');
-    if (input.files && input.files[0]) {
-      label.textContent = "Attached: " + input.files[0].name;
+
+  <script>
+    const landingView = document.getElementById("landingView");
+    const studioView = document.getElementById("studioView");
+    const projectTitle = document.getElementById("projectTitle");
+    const newProjTopBtn = document.getElementById("newProjTopBtn");
+    const heroCard = document.getElementById("heroCard");
+    const closeHeroBtn = document.getElementById("closeHeroBtn");
+    const centerNewProj = document.getElementById("centerNewProj");
+    const tryNowBtn = document.getElementById("tryNowBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+
+    function openStudio() {
+      landingView.classList.add("hidden");
+      studioView.classList.add("active");
+      projectTitle.textContent = "Dec ...";
+      newProjTopBtn.style.display = "inline-block";
     }
-  }
-  function generateVideo() {
-    const prompt = document.getElementById('promptInput').value.trim();
-    if (!prompt) { alert("Pehle prompt likho bhai!"); return; }
-    const empty = document.getElementById('emptyState');
-    const loader = document.getElementById('loaderBox');
-    const output = document.getElementById('outputCard');
-    const fill = document.getElementById('progressFill');
-    const status = document.getElementById('statusText');
-    empty.style.display = 'none';
-    output.style.display = 'none';
-    loader.style.display = 'flex';
-    fill.style.width = '0%';
-    const steps = ["Analyzing camera & scene prompt...","Synthesizing keyframes...","Rendering motion & lighting...","Finalizing video stream..."];
-    let progress = 0;
-    const timer = setInterval(() => {
-      progress += 5;
-      fill.style.width = progress + '%';
-      if (progress === 25) status.textContent = steps[1];
-      if (progress === 55) status.textContent = steps[2];
-      if (progress === 85) status.textContent = steps[3];
-      if (progress >= 100) {
-        clearInterval(timer);
-        loader.style.display = 'none';
-        output.style.display = 'flex';
-        const ratio = document.getElementById('ratio').value;
-        const res = document.getElementById('res').value;
-        const dur = document.getElementById('dur').value;
-        const box = document.getElementById('videoBox');
-        box.style.aspectRatio = ratio.replace(':', '/');
-        document.getElementById('metaTag').textContent = `${ratio} • ${res} • ${dur}`;
-        document.getElementById('renderedPrompt').textContent = `"${prompt}"`;
+
+    function openLanding() {
+      studioView.classList.remove("active");
+      landingView.classList.remove("hidden");
+      heroCard.style.display = "flex";
+      projectTitle.textContent = "Fleax Flow";
+      newProjTopBtn.style.display = "none";
+    }
+
+    closeHeroBtn.addEventListener("click", () => {
+      heroCard.style.display = "none";
+    });
+    centerNewProj.addEventListener("click", openStudio);
+    tryNowBtn.addEventListener("click", openStudio);
+    newProjTopBtn.addEventListener("click", () => {
+      document.getElementById("promptBox").value = "";
+      document.getElementById("dropTitle").textContent = "Start creating or drop media";
+      document.getElementById("dropMeta").textContent = "";
+    });
+    homeBtn.addEventListener("click", openLanding);
+
+    copyUrlBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyUrlBtn.textContent = "✓";
+      } catch {
+        copyUrlBtn.textContent = "!";
       }
-    }, 140);
-  }
-  function resetStudio() {
-    document.getElementById('outputCard').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'block';
-  }
-</script>
+      setTimeout(() => { copyUrlBtn.textContent = "🔗"; }, 1500);
+    });
+
+    // Media upload & drag-drop
+    const addMediaBtn = document.getElementById("addMediaBtn");
+    const mediaInput = document.getElementById("mediaInput");
+    const dropZone = document.getElementById("dropZone");
+    const dropTitle = document.getElementById("dropTitle");
+    const dropMeta = document.getElementById("dropMeta");
+
+    addMediaBtn.addEventListener("click", () => mediaInput.click());
+    mediaInput.addEventListener("change", () => {
+      const f = mediaInput.files && mediaInput.files[0];
+      if (f) {
+        dropTitle.textContent = f.name;
+        dropMeta.textContent = `Attached (${Math.round(f.size / 1024)} KB)`;
+      }
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) {
+        dropTitle.textContent = f.name;
+        dropMeta.textContent = `Dropped media ready`;
+      }
+    });
+
+    // Spec chip cycle
+    const presets = [
+      "Video · 720p · 10s · x2",
+      "Video · 1080p · 5s · x1",
+      "Video · 1080p · 10s · x2",
+      "Image · 4K · x4"
+    ];
+    let presetIdx = 0;
+    const specChip = document.getElementById("specChip");
+    specChip.addEventListener("click", () => {
+      presetIdx = (presetIdx + 1) % presets.length;
+      specChip.textContent = presets[presetIdx];
+    });
+
+    // Run preview
+    const promptBox = document.getElementById("promptBox");
+    const runBtn = document.getElementById("runBtn");
+    let timer = null;
+
+    runBtn.addEventListener("click", () => {
+      if (timer) clearInterval(timer);
+      const q = promptBox.value.trim() || "Untitled scene";
+      dropTitle.textContent = q;
+      let p = 0;
+      dropMeta.textContent = `Rendering (${specChip.textContent})... 0%`;
+      timer = setInterval(() => {
+        p += 20;
+        if (p >= 100) {
+          clearInterval(timer);
+          dropMeta.textContent = `Ready · ${specChip.textContent}`;
+        } else {
+          dropMeta.textContent = `Rendering (${specChip.textContent})... ${p}%`;
+        }
+      }, 140);
+    });
+  </script>
 </body>
 </html>
