@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow AI — Video Studio</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #14171d;
+    --border: #262b36;
+    --accent: #4f8cff;
+    --accent-glow: rgba(79, 140, 255, 0.35);
+    --text: #f1f5f9;
+    --muted: #8b95a5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 20px; border-bottom: 1px solid var(--border); background: #0e1116;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: 0.3px; }
+  .logo span {
+    background: linear-gradient(135deg, #4f8cff, #a855f7);
+    padding: 4px 9px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  }
+  .badge { font-size: 12px; color: var(--muted); background: var(--panel); padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border); }
+  main { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; padding: 16px; gap: 16px; }
+  .viewport {
+    flex: 1; min-height: 300px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 20px; text-align: center;
+  }
+  .placeholder-icon {
+    width: 56px; height: 56px; border-radius: 50%; background: rgba(79,140,255,0.12);
+    color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;
+  }
+  .viewport p { color: var(--muted); font-size: 14px; max-width: 340px; }
+  .loader-box { display: none; flex-direction: column; align-items: center; gap: 12px; width: 80%; max-width: 320px; }
+  .spinner {
+    width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .progress-bar { width: 100%; height: 6px; background: #1e232d; border-radius: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f8cff, #a855f7); transition: width 0.2s; }
+  .output-card { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; gap: 12px; }
+  .video-mock {
+    width: 100%; max-width: 560px; aspect-ratio: 16/9; border-radius: 12px;
+    background: linear-gradient(-45deg, #1d2671, #c33764, #0f2027, #2c5364);
+    background-size: 400% 400%; animation: gradientFlow 6s ease infinite;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  @keyframes gradientFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .video-mock .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 11px; }
+  .video-mock h3 { font-size: 16px; text-shadow: 0 2px 8px rgba(0,0,0,0.7); max-width: 90%; }
+  .dock {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, .upload-btn {
+    background: #1b2029; color: var(--text); border: 1px solid var(--border);
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; outline: none;
+  }
+  .upload-btn:hover, select:hover { border-color: var(--accent); }
+  textarea {
+    width: 100%; background: transparent; border: none; color: var(--text);
+    font-size: 15px; resize: none; outline: none; min-height: 54px; line-height: 1.4;
+  }
+  textarea::placeholder { color: #64748b; }
+  .dock-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; }
+  .file-name { font-size: 12px; color: var(--accent); }
+  .gen-btn {
+    background: linear-gradient(135deg, #4f8cff, #7c3aed); color: white; border: none;
+    padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 15px var(--accent-glow); transition: transform 0.15s;
+  }
+  .gen-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>FLOW</span> AI Video Studio</div>
+  <div class="badge">Veo Engine • Ready</div>
+</header>
+<main>
+  <div class="viewport" id="viewport">
+    <div id="emptyState">
+      <div class="placeholder-icon">✦</div>
+      <h3>Create cinematic scenes</h3>
+      <p style="margin-top:6px;">Describe your shot below or upload a reference clip to generate AI video.</p>
+    </div>
+    <div class="loader-box" id="loaderBox">
+      <div class="spinner"></div>
+      <div id="statusText" style="font-size:13px; color:#cbd5e1;">Initializing Veo pipeline...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="output-card" id="outputCard">
+      <div class="video-mock" id="videoBox">
+        <span class="tag" id="metaTag">16:9 • 720p • 8s</span>
+        <h3 id="renderedPrompt"></h3>
+      </div>
+      <button class="upload-btn" onclick="resetStudio()">+ New Shot</button>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="controls-row">
+      <select id="mode">
+        <option value="Text to Video">Text to Video</option>
+        <option value="Frames to Video">Frames to Video</option>
+        <option value="Ingredients">Ingredients to Video</option>
+      </select>
+      <select id="ratio">
+        <option value="16:9">16:9 Landscape</option>
+        <option value="9:16">9:16 Reels/Shorts</option>
+        <option value="1:1">1:1 Square</option>
+      </select>
+      <select id="res">
+        <option value="360p">360p</option>
+        <option value="720p" selected>720p HD</option>
+        <option value="1080p">1080p Full HD</option>
+      </select>
+      <select id="dur">
+        <option value="5s">5s</option>
+        <option value="8s" selected>8s</option>
+      </select>
+      <label class="upload-btn">
+        + Reference Media
+        <input type="file" id="mediaInput" accept="video/*,image/*" hidden onchange="handleFile(this)">
+      </label>
+    </div>
+    <textarea id="promptInput" placeholder="Describe camera movement, lighting, and subject (e.g., Cyberpunk neon street in rain, slow drone shot, 4k)..."></textarea>
+    <div class="dock-footer">
+      <span class="file-name" id="fileName">No media attached</span>
+      <button class="gen-btn" onclick="generateVideo()">Generate ✦</button>
+    </div>
+  </div>
+</main>
+<script>
+  function handleFile(input) {
+    const label = document.getElementById('fileName');
+    if (input.files && input.files[0]) {
+      label.textContent = "Attached: " + input.files[0].name;
+    }
+  }
+  function generateVideo() {
+    const prompt = document.getElementById('promptInput').value.trim();
+    if (!prompt) { alert("Pehle prompt likho bhai!"); return; }
+    const empty = document.getElementById('emptyState');
+    const loader = document.getElementById('loaderBox');
+    const output = document.getElementById('outputCard');
+    const fill = document.getElementById('progressFill');
+    const status = document.getElementById('statusText');
+    empty.style.display = 'none';
+    output.style.display = 'none';
+    loader.style.display = 'flex';
+    fill.style.width = '0%';
+    const steps = ["Analyzing camera & scene prompt...","Synthesizing keyframes...","Rendering motion & lighting...","Finalizing video stream..."];
+    let progress = 0;
+    const timer = setInterval(() => {
+      progress += 5;
+      fill.style.width = progress + '%';
+      if (progress === 25) status.textContent = steps[1];
+      if (progress === 55) status.textContent = steps[2];
+      if (progress === 85) status.textContent = steps[3];
+      if (progress >= 100) {
+        clearInterval(timer);
+        loader.style.display = 'none';
+        output.style.display = 'flex';
+        const ratio = document.getElementById('ratio').value;
+        const res = document.getElementById('res').value;
+        const dur = document.getElementById('dur').value;
+        const box = document.getElementById('videoBox');
+        box.style.aspectRatio = ratio.replace(':', '/');
+        document.getElementById('metaTag').textContent = `${ratio} • ${res} • ${dur}`;
+        document.getElementById('renderedPrompt').textContent = `"${prompt}"`;
+      }
+    }, 140);
+  }
+  function resetStudio() {
+    document.getElementById('outputCard').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'block';
+  }
+</script>
+</body>
+</html>
